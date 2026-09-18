@@ -1,1 +1,1 @@
-from .scrap import scrap_teams
+from .scrap import scrap_teams, scrap_players

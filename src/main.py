@@ -3,14 +3,14 @@ from data_collection import get_data
 from processing import process_data
 
 
-DB_PATH = 'db/data_2027.db'
+DB_PATH = 'db/data_2026.db'
 
 
 def main():
     connection_manager = SQLConnectionManager(DB_PATH)
     dfs = DataFrameStore(connection_manager)
 
-    #get_data(dfs)
+    get_data(dfs)
     process_data(connection_manager)
 
 

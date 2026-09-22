@@ -1,22 +1,46 @@
 from db_manager import SQLConnectionManager
+import constants as const
+
+
+def process_team_stat(connection_manager: SQLConnectionManager):
+    query = f"""
+        CREATE TABLE IF NOT EXISTS {const.TEAM_STAT_TABLE} AS
+        SELECT 
+            team.team_id, 
+            team.short_name, 
+            SUM(gf) AS gf, 
+            SUM(ga) AS ga, 
+            SUM(xgf) AS xgf, 
+            SUM(xga) AS xga 
+        FROM team INNER JOIN(
+            SELECT home_team_id AS team_id, home_score AS gf, away_score AS ga, home_xg as xgf, away_xg AS xga FROM game
+            UNION ALL
+            SELECT away_team_id AS team_id, away_score AS gf, home_score AS ga, away_xg as xgf, home_xg AS xga FROM game
+        ) all_score ON team.team_id=all_score.team_id
+        GROUP BY team.team_id;
+    """
+    with connection_manager.get_connection() as conn:
+        conn.cursor().execute(f"DROP TABLE IF EXISTS {const.TEAM_STAT_TABLE};")
+        conn.cursor().execute(query)
 
 
 def process_player_stat(connection_manager: SQLConnectionManager):
-    query = """
-        CREATE TABLE IF NOT EXISTS player_stat AS
+    query = f"""
+        CREATE TABLE IF NOT EXISTS {const.PLAYER_STAT_TABLE} AS
         SELECT
             player.player_id,
-            first_name, 
-            last_name, 
+            player.first_name, 
+            player.last_name, 
             COUNT(CASE WHEN type='GOAL' THEN 1 END) AS g,
             SUM(xG) AS xg
         FROM player INNER JOIN shot ON player.player_id=shot.player_id 
         GROUP BY player.player_id;
     """
     with connection_manager.get_connection() as conn:
-        conn.cursor().execute("DROP TABLE IF EXISTS player_stat;")
+        conn.cursor().execute(f"DROP TABLE IF EXISTS {const.PLAYER_STAT_TABLE};")
         conn.cursor().execute(query)
 
 
 def process_data(connection_manager: SQLConnectionManager):
     process_player_stat(connection_manager)
+    process_team_stat(connection_manager)

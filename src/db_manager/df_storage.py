@@ -31,10 +31,8 @@ class DataFrameStore:
             )
 
 
-    def load_data(self, table_name: str, date_columns: list[str] | None = None) -> pd.DataFrame:
-        query = f'SELECT * FROM {table_name}'.strip()
-
+    def load_data(self, query: str) -> pd.DataFrame:
         with self.connection_manager.get_connection() as conn:
-            df = pd.read_sql_query(query, con=conn, parse_dates=date_columns)
+            df = pd.read_sql_query(query, con=conn)
 
         return df

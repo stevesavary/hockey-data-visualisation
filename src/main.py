@@ -9,8 +9,8 @@ def main():
     connection_manager = SQLConnectionManager(const.DB_PATH)
     dfs = DataFrameStore(connection_manager)
 
-    #get_data(dfs)
-    #process_data(connection_manager)
+    get_data(dfs)
+    process_data(connection_manager)
     show_data(dfs)
 
 

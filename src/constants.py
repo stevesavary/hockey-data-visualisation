@@ -1,6 +1,7 @@
 from typing import Final
 
-DB_PATH: Final[str] = "db/data_2026.db"
+SEASON: Final[int] = 2026
+DB_PATH: Final[str] = f"db/data_{SEASON}.db"
 
 TEAM_TABLE: Final[str] = "team"
 PLAYER_TABLE: Final[str] = "player"

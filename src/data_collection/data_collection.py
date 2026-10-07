@@ -29,24 +29,43 @@ def get_players(df_store: DataFrameStore) -> None:
 
 def get_games(df_store: DataFrameStore) -> None:
     data = []
-    for game_id in range(20261105000001, 20261105000365):
-        payload = fetch_payload(const.GAMES_API + str(game_id))
+    game_id_range = str(const.SEASON) + '1105000'
+    for game_id in range(1, 365):
+        payload = fetch_payload(f"{const.GAMES_API}{game_id_range}{game_id:03d}")
         data.append(payload)
 
-    games = [
-        {
-            "game_id": game_data["overview"]["gameId"] , 
-            "home_team_id": game_data["overview"]["homeTeamId"],
-            "away_team_id": game_data["overview"]["awayTeamId"],
-            "home_score": game_data["overview"]["homeTeamResult"], 
-            "away_score": game_data["overview"]["awayTeamResult"],
-            "is_overtime": game_data["overview"]["isOvertime"],
-            "home_xg": game_data["shotsHome"][-1]["xgSum"],
-            "away_xg": game_data["shotsAway"][-1]["xgSum"]
-        }
-        for game_data in data
-        if "shotsHome" in game_data and "shotsAway" in game_data 
-    ]
+
+    games = []
+    for game_data in data: 
+        try:
+            games.append({
+                "game_id": game_data["overview"]["gameId"], 
+                "home_team_id": game_data["overview"]["homeTeamId"],
+                "away_team_id": game_data["overview"]["awayTeamId"],
+                "home_score": game_data["overview"]["homeTeamResult"], 
+                "away_score": game_data["overview"]["awayTeamResult"],
+                "is_overtime": game_data["overview"]["isOvertime"],
+                "home_xg": game_data["shotsHome"][-1]["xgSum"],
+                "away_xg": game_data["shotsAway"][-1]["xgSum"]
+            })
+        except Exception as e:
+            print(game_data["overview"]["gameId"])
+            print(e)
+    
+    # games = [
+    #     {
+    #         "game_id": game_data["overview"]["gameId"], 
+    #         "home_team_id": game_data["overview"]["homeTeamId"],
+    #         "away_team_id": game_data["overview"]["awayTeamId"],
+    #         "home_score": game_data["overview"]["homeTeamResult"], 
+    #         "away_score": game_data["overview"]["awayTeamResult"],
+    #         "is_overtime": game_data["overview"]["isOvertime"],
+    #         "home_xg": game_data["shotsHome"][-1]["xgSum"],
+    #         "away_xg": game_data["shotsAway"][-1]["xgSum"]
+    #     }
+    #     for game_data in data
+    #     if "shotsHome" in game_data and "shotsAway" in game_data 
+    # ]
     df_game = pd.DataFrame(games)
     df_store.save_data(df_game, const.GAME_TABLE)
 

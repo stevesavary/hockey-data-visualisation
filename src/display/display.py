@@ -2,6 +2,7 @@ from typing import TYPE_CHECKING
 
 import pandas as pd
 import constants as const
+from .render import render_header, render_team_stats, render_player_stats
 
 if TYPE_CHECKING:
     from db_manager import DataFrameStore
@@ -33,5 +34,6 @@ def show_data(df_store: DataFrameStore):
     df_team = get_team_data(df_store)
     df_player = get_player_data(df_store)
 
-    print(df_team)
-    print(df_player)
+    render_header()
+    render_team_stats(df_team)
+    render_player_stats(df_player)

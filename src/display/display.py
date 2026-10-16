@@ -23,8 +23,10 @@ def get_team_data(df_store: DataFrameStore) -> pd.DataFrame:
 def get_player_data(df_store: DataFrameStore) -> pd.DataFrame:
     query = f"""
         SELECT 
-            first_name, last_name,
-            g, xg, g-xg AS gvsxg 
+            first_name, last_name, position
+            g, xg, g-xg AS gvsxg,
+            xg_calc, g-xg_calc as gvxgc,
+            xg_calc-xg as diff
         FROM {const.PLAYER_STAT_TABLE}
     """
     return df_store.load_data(query)

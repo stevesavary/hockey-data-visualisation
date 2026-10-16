@@ -22,7 +22,7 @@ def get_players(df_store: DataFrameStore) -> None:
     payload = fetch_payload(const.PLAYERS_API)
     df = pd.DataFrame(
         payload, 
-        columns=["playerId", "firstName", "lastName"]
+        columns=["playerId", "firstName", "lastName", "position"]
     ).rename(columns={"playerId": "player_id", "firstName": "first_name", "lastName": "last_name"})
     df_store.save_data(df, const.PLAYER_TABLE)
 
@@ -65,7 +65,7 @@ def get_games(df_store: DataFrameStore) -> None:
     ]
     df_shot = pd.DataFrame(
         home_shots + away_shots, 
-        columns=["game_id", "team_id", "pid", "time", "type", "xg"]
+        columns=["game_id", "team_id", "pid", "time", "type", "sit", "posXPercentage", "posYPercentage", "xg"]
     ).rename(columns={"pid": "player_id"})
     df_store.save_data(df_shot, const.SHOT_TABLE)
 

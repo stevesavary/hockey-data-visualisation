@@ -1,5 +1,6 @@
-from db_manager import SQLConnectionManager
+from db_manager import SQLConnectionManager, DataFrameStore
 import constants as const
+from .get_xg import get_xg
 
 
 def process_team_stat(connection_manager: SQLConnectionManager):
@@ -31,8 +32,10 @@ def process_player_stat(connection_manager: SQLConnectionManager):
             player.player_id,
             player.first_name, 
             player.last_name, 
+            player.position,
             COUNT(CASE WHEN type='GOAL' THEN 1 END) AS g,
-            SUM(xG) AS xg
+            SUM(xG) AS xg,
+            SUM(xg_calc) as xg_calc
         FROM player INNER JOIN shot ON player.player_id=shot.player_id 
         GROUP BY player.player_id;
     """
@@ -41,6 +44,7 @@ def process_player_stat(connection_manager: SQLConnectionManager):
         conn.cursor().execute(query)
 
 
-def process_data(connection_manager: SQLConnectionManager):
+def process_data(connection_manager: SQLConnectionManager, dfs: DataFrameStore):
+    get_xg(dfs)
     process_player_stat(connection_manager)
     process_team_stat(connection_manager)

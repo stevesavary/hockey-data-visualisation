@@ -1,5 +1,4 @@
 import pandas as pd
-import sqlite3
 
 from db_manager import SQLConnectionManager
 

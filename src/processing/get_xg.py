@@ -8,13 +8,24 @@ import constants as const
 
 POSX_GOAL = 0.5
 POSY_GOAL = 4/24
+FEATURE_COLUMNS = [
+    '_row_id',
+    'distance',
+    'angle',
+    'is_pp',
+    'is_sh',
+    'time_since_last_shot_capped',
+    'is_same_team',
+    'is_rebound',
+    'is_rush'
+]
 
 
 def preprocess_data(df_shot_data: pd.DataFrame) -> pd.DataFrame:
-    # Caculer distance au but
+    # Calculer distance au but
     df_shot_data['distance'] = np.sqrt((df_shot_data['posXPercentage'] - POSX_GOAL)**2 + (df_shot_data['posYPercentage'] - POSY_GOAL)**2)
 
-    # Caculer angle par rapport au but
+    # Calculer angle par rapport au but
     df_shot_data['angle'] = np.arctan(np.abs((df_shot_data['posXPercentage'] - POSX_GOAL)/(df_shot_data['posYPercentage'] - POSY_GOAL)))
 
     # Créer variables pour situations PP / SH
@@ -22,7 +33,7 @@ def preprocess_data(df_shot_data: pd.DataFrame) -> pd.DataFrame:
     df_shot_data['is_sh'] = np.where(df_shot_data['sit'] == 'PK', 1 ,0)
 
     # Calculer temps depuis dernier tir
-    df_shot_data = df_shot_data.sort_values(by=['game_id', 'time']).reset_index(drop=True)
+    df_shot_data = df_shot_data.sort_values(by=['game_id', 'time'])
     df_shot_data['prev_game_id'] = df_shot_data['game_id'].shift(1)
     df_shot_data['prev_team_id'] = df_shot_data['team_id'].shift(1)
     df_shot_data['prev_time'] = df_shot_data['time'].shift(1)
@@ -59,23 +70,7 @@ def preprocess_data(df_shot_data: pd.DataFrame) -> pd.DataFrame:
     )
 
     # Nettoyer le dataframe
-    df_shot_data = df_shot_data.drop(columns=[
-        'game_id',
-        'team_id',
-        'player_id',
-        'time',
-        'sit',
-        'type',
-        'posXPercentage',
-        'posYPercentage',
-        'xg',
-        'xg_calc',
-        'prev_game_id', 
-        'prev_team_id', 
-        'prev_time', 
-        'raw_time_elapsed',
-        'time_since_last_shot'
-    ], errors='ignore')
+    df_shot_data = df_shot_data[FEATURE_COLUMNS]
 
     return df_shot_data
 
@@ -83,11 +78,18 @@ def preprocess_data(df_shot_data: pd.DataFrame) -> pd.DataFrame:
 
 def get_xg(dfs: DataFrameStore):
     df_shot_data = dfs.load_data(f'SELECT * FROM {const.SHOT_TABLE}')
+    df_shot_data = df_shot_data[df_shot_data['type'] != 'BLOCK'].copy().reset_index(drop=True)
+
+    df_shot_data['_row_id'] = np.arange(len(df_shot_data))
     df_shot_data_for_model = preprocess_data(df_shot_data)
+    row_ids = df_shot_data_for_model['_row_id'].to_numpy()
 
     xg_model = joblib.load('model/xg_model.joblib')
+    xg_calc = xg_model.predict_proba(df_shot_data_for_model.drop(columns='_row_id'))[:, 1]
 
-    xg_calc = xg_model.predict_proba(df_shot_data_for_model)[:, 1]
+    predictions = pd.Series(xg_calc, index=row_ids)
 
-    df_shot_data['xg_calc'] = np.where(df_shot_data['type'] != 'BLOCK', xg_calc, 0)
+    df_shot_data['xg_calc'] = df_shot_data['_row_id'].map(predictions)
+
+    df_shot_data.drop(columns='_row_id', inplace=True)
     dfs.save_data(df_shot_data, const.SHOT_TABLE)

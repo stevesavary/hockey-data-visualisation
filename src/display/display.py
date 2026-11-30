@@ -1,7 +1,7 @@
 from typing import TYPE_CHECKING
 
 import pandas as pd
-import constants as const
+from config import TEAM_STAT_TABLE, PLAYER_STAT_TABLE
 from .render import render_header, render_team_stats, render_player_stats
 
 if TYPE_CHECKING:
@@ -15,7 +15,7 @@ def get_team_data(df_store: DataFrameStore) -> pd.DataFrame:
             gf, xgf, gf-xgf AS gfvsx,
             ga, xga, ga-xga AS gavsx,
             gf-ga AS diff, xgf-xga AS xdiff, (gf-ga)-(xgf-xga) AS diffvsx
-        FROM {const.TEAM_STAT_TABLE}
+        FROM {TEAM_STAT_TABLE}
     """
     return df_store.load_data(query)
 
@@ -27,7 +27,7 @@ def get_player_data(df_store: DataFrameStore) -> pd.DataFrame:
             g, xg, g-xg AS gvsxg,
             xg_calc, g-xg_calc as gvxgc,
             xg_calc-xg as diff
-        FROM {const.PLAYER_STAT_TABLE}
+        FROM {PLAYER_STAT_TABLE}
     """
     return df_store.load_data(query)
 

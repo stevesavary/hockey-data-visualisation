@@ -1,11 +1,11 @@
 from db_manager import SQLConnectionManager, DataFrameStore
-import constants as const
+from config import TEAM_STAT_TABLE, PLAYER_STAT_TABLE
 from .get_xg import get_xg
 
 
 def process_team_stat(connection_manager: SQLConnectionManager):
     query = f"""
-        CREATE TABLE IF NOT EXISTS {const.TEAM_STAT_TABLE} AS
+        CREATE TABLE IF NOT EXISTS {TEAM_STAT_TABLE} AS
         SELECT 
             team.team_id, 
             team.short_name, 
@@ -21,13 +21,13 @@ def process_team_stat(connection_manager: SQLConnectionManager):
         GROUP BY team.team_id;
     """
     with connection_manager.get_connection() as conn:
-        conn.cursor().execute(f"DROP TABLE IF EXISTS {const.TEAM_STAT_TABLE};")
+        conn.cursor().execute(f"DROP TABLE IF EXISTS {TEAM_STAT_TABLE};")
         conn.cursor().execute(query)
 
 
 def process_player_stat(connection_manager: SQLConnectionManager):
     query = f"""
-        CREATE TABLE IF NOT EXISTS {const.PLAYER_STAT_TABLE} AS
+        CREATE TABLE IF NOT EXISTS {PLAYER_STAT_TABLE} AS
         SELECT
             player.player_id,
             player.first_name, 
@@ -40,7 +40,7 @@ def process_player_stat(connection_manager: SQLConnectionManager):
         GROUP BY player.player_id;
     """
     with connection_manager.get_connection() as conn:
-        conn.cursor().execute(f"DROP TABLE IF EXISTS {const.PLAYER_STAT_TABLE};")
+        conn.cursor().execute(f"DROP TABLE IF EXISTS {PLAYER_STAT_TABLE};")
         conn.cursor().execute(query)
 
 

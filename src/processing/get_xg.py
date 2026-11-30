@@ -3,7 +3,7 @@ import numpy as np
 import joblib
 
 from db_manager import DataFrameStore
-import constants as const
+from config import SHOT_TABLE
 
 
 POSX_GOAL = 0.5
@@ -17,7 +17,8 @@ FEATURE_COLUMNS = [
     'time_since_last_shot_capped',
     'is_same_team',
     'is_rebound',
-    'is_rush'
+    'is_rush',
+    'is_en'
 ]
 
 
@@ -77,7 +78,7 @@ def preprocess_data(df_shot_data: pd.DataFrame) -> pd.DataFrame:
 
 
 def get_xg(dfs: DataFrameStore):
-    df_shot_data = dfs.load_data(f'SELECT * FROM {const.SHOT_TABLE}')
+    df_shot_data = dfs.load_data(f'SELECT * FROM {SHOT_TABLE}')
     df_shot_data = df_shot_data[df_shot_data['type'] != 'BLOCK'].copy().reset_index(drop=True)
 
     df_shot_data['_row_id'] = np.arange(len(df_shot_data))
@@ -92,4 +93,4 @@ def get_xg(dfs: DataFrameStore):
     df_shot_data['xg_calc'] = df_shot_data['_row_id'].map(predictions)
 
     df_shot_data.drop(columns='_row_id', inplace=True)
-    dfs.save_data(df_shot_data, const.SHOT_TABLE)
+    dfs.save_data(df_shot_data, SHOT_TABLE)

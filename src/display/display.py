@@ -24,9 +24,7 @@ def get_player_data(df_store: DataFrameStore) -> pd.DataFrame:
     query = f"""
         SELECT 
             first_name, last_name, position,
-            g, xg, g-xg AS gvsxg,
-            xg_calc, g-xg_calc as gvxgc,
-            xg_calc-xg as diff
+            g, xg, g-xg AS gvsxg
         FROM {PLAYER_STAT_TABLE}
     """
     return df_store.load_data(query)

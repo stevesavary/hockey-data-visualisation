@@ -75,7 +75,7 @@ def get_games(df_store: DataFrameStore) -> None:
     ]
     df_shot = pd.DataFrame(
         home_shots + away_shots, 
-        columns=['game_id', 'team_id', 'pid', 'time', 'type', 'sit', 'posXPercentage', 'posYPercentage', 'xg']
+        columns=['game_id', 'team_id', 'pid', 'sec', 'time', 'type', 'sit', 'posX', 'posY']
     ).rename(columns={'pid': 'player_id'})
 
     # Extract 'in' and 'out' actions from the actions data to get empty net time to create the is_en variable

@@ -34,8 +34,7 @@ def process_player_stat(connection_manager: SQLConnectionManager):
             player.last_name, 
             player.position,
             COUNT(CASE WHEN type='GOAL' THEN 1 END) AS g,
-            SUM(xG) AS xg,
-            SUM(xg_calc) as xg_calc
+            SUM(xG) AS xg
         FROM player INNER JOIN shot ON player.player_id=shot.player_id 
         GROUP BY player.player_id;
     """

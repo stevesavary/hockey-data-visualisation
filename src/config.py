@@ -10,6 +10,7 @@ SHOT_TABLE: Final[str] = 'shot'
 GK_CHANGE_TABLE: Final[str] = 'gk_change'
 TEAM_STAT_TABLE: Final[str] = 'team_stat'
 PLAYER_STAT_TABLE: Final[str] = 'player_stat'
+GAME_XG_TABLE: Final[str] = 'game_xg'
 
 TEAMS_API_URL: Final[str] = 'https://www.nationalleague.ch/api/teams'
 PLAYERS_API_URL: Final[str] = 'https://www.nationalleague.ch/api/player'

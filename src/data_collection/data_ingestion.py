@@ -41,9 +41,9 @@ def get_games(df_store: DataFrameStore) -> None:
     for game_id in range(1, 365):
         try:
             payload = fetch_payload(f'{GAMES_API_URL}{game_id_range}{game_id:03d}')
+            all_game_data.append(payload)
         except Exception as exp:
             print(f'Exception while fetching data for game {game_id}: {exp}')
-        all_game_data.append(payload)
 
     games = [
         {
@@ -52,9 +52,7 @@ def get_games(df_store: DataFrameStore) -> None:
             'away_team_id': game_data['overview']['awayTeamId'],
             'home_score': game_data['overview']['homeTeamResult'], 
             'away_score': game_data['overview']['awayTeamResult'],
-            'is_overtime': game_data['overview']['isOvertime'],
-            'home_xg': game_data['shotsHome'][-1]['xgSum'],
-            'away_xg': game_data['shotsAway'][-1]['xgSum']
+            'is_overtime': game_data['overview']['isOvertime']
         }
         for game_data in all_game_data
         if 'shotsHome' in game_data and 'shotsAway' in game_data and len(game_data['shotsHome']) > 1 and len(game_data['shotsAway']) > 1

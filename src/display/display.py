@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 def get_team_data(df_store: DataFrameStore) -> pd.DataFrame:
     query = f"""
         SELECT 
-            short_name, 
+            short_name, gp,
             gf, xgf, gf-xgf AS gfvsx,
             ga, xga, ga-xga AS gavsx,
             gf-ga AS diff, xgf-xga AS xdiff, (gf-ga)-(xgf-xga) AS diffvsx

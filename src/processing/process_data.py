@@ -1,5 +1,5 @@
 from db_manager import SQLConnectionManager, DataFrameStore
-from config import TEAM_STAT_TABLE, PLAYER_STAT_TABLE, GAME_XG_TABLE
+from config import Tables
 from .get_xg import get_xg
 
 
@@ -28,7 +28,7 @@ def process_team_stat(connection_manager: SQLConnectionManager):
             SELECT game_id, team_id, SUM(xg) AS away_xg FROM shot GROUP BY shot.game_id, shot.team_id
         ) game_away_xg ON game.game_id=game_away_xg.game_id AND game.away_team_id=game_away_xg.team_id
     """
-    create_table_from_query(connection_manager, GAME_XG_TABLE, query)
+    create_table_from_query(connection_manager, Tables.GAME_XG_TABLE, query)
 
     query = """
         SELECT 
@@ -46,7 +46,7 @@ def process_team_stat(connection_manager: SQLConnectionManager):
         ) all_score ON team.team_id=all_score.team_id
         GROUP BY team.team_id
     """
-    create_table_from_query(connection_manager, TEAM_STAT_TABLE, query)
+    create_table_from_query(connection_manager, Tables.TEAM_STAT_TABLE, query)
 
 
 def process_player_stat(connection_manager: SQLConnectionManager):
@@ -61,7 +61,7 @@ def process_player_stat(connection_manager: SQLConnectionManager):
         FROM player INNER JOIN shot ON player.player_id=shot.player_id 
         GROUP BY player.player_id
     """
-    create_table_from_query(connection_manager, PLAYER_STAT_TABLE, query)
+    create_table_from_query(connection_manager, Tables.PLAYER_STAT_TABLE, query)
 
 
 def process_data(connection_manager: SQLConnectionManager, dfs: DataFrameStore):

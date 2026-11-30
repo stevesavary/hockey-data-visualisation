@@ -4,7 +4,7 @@ import math
 import joblib
 
 from db_manager import DataFrameStore
-from config import SHOT_TABLE, GK_CHANGE_TABLE, SEASON
+from config import Tables, SEASON
 
 
 POSX_GOAL = 15
@@ -149,10 +149,10 @@ def get_is_en(row: pd.Series, en_times: list[dict]) -> bool:
 
 
 def get_xg(df_store: DataFrameStore):
-    df_shot_data = df_store.load_data(f'SELECT * FROM {SHOT_TABLE}')
+    df_shot_data = df_store.load_data(f'SELECT * FROM {Tables.SHOT_TABLE}')
     df_shot_data = df_shot_data[df_shot_data['type'] != 'BLOCK'].copy().reset_index(drop=True)
 
-    df_gk_changes = df_store.load_data(f'SELECT * FROM {GK_CHANGE_TABLE}')
+    df_gk_changes = df_store.load_data(f'SELECT * FROM {Tables.GK_CHANGE_TABLE}')
 
     df_shot_data['_row_id'] = np.arange(len(df_shot_data))
     df_shot_data_for_model = preprocess_data(df_shot_data, df_gk_changes)
@@ -167,4 +167,4 @@ def get_xg(df_store: DataFrameStore):
     df_shot_data['xg'] = df_shot_data['_row_id'].map(predictions)
 
     df_shot_data.drop(columns='_row_id', inplace=True)
-    df_store.save_data(df_shot_data, SHOT_TABLE)
+    df_store.save_data(df_shot_data, Tables.SHOT_TABLE)

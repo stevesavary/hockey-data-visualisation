@@ -3,10 +3,7 @@ from typing import TYPE_CHECKING
 from http_request import fetch_payload
 import pandas as pd
 
-from config import (
-    TEAMS_API_URL, TEAM_TABLE, PLAYERS_API_URL, PLAYER_TABLE, GAMES_API_URL, 
-    SEASON, GAME_TABLE, SHOT_TABLE, GK_CHANGE_TABLE, BASE_GAME_ID
-)
+from config import Tables, TEAMS_API_URL, PLAYERS_API_URL, GAMES_API_URL, SEASON, BASE_GAME_ID
 
 if TYPE_CHECKING:
     from db_manager import DataFrameStore
@@ -20,7 +17,7 @@ def get_teams(df_store: DataFrameStore) -> None:
         columns=['teamId', 'shortName', 'name']
     ).rename(columns={'teamId': 'team_id', 'shortName': 'short_name'})
     print('Saving team data to database')
-    df_store.save_data(df, TEAM_TABLE)
+    df_store.save_data(df, Tables.TEAM_TABLE)
 
 
 def get_players(df_store: DataFrameStore) -> None:
@@ -31,7 +28,7 @@ def get_players(df_store: DataFrameStore) -> None:
         columns=['playerId', 'firstName', 'lastName', 'position']
     ).rename(columns={'playerId': 'player_id', 'firstName': 'first_name', 'lastName': 'last_name'})
     print('Saving player data to database')
-    df_store.save_data(df, PLAYER_TABLE)
+    df_store.save_data(df, Tables.PLAYER_TABLE)
 
 
 def get_games(df_store: DataFrameStore) -> None:
@@ -99,9 +96,9 @@ def get_games(df_store: DataFrameStore) -> None:
     df_gk_changes = pd.DataFrame(gk_actions)
 
     print('Saving game data to database')
-    df_store.save_data(df_game, GAME_TABLE)
-    df_store.save_data(df_shot, SHOT_TABLE)
-    df_store.save_data(df_gk_changes, GK_CHANGE_TABLE)
+    df_store.save_data(df_game, Tables.GAME_TABLE)
+    df_store.save_data(df_shot, Tables.SHOT_TABLE)
+    df_store.save_data(df_gk_changes, Tables.GK_CHANGE_TABLE)
 
 
 def ingest_data(df_store: DataFrameStore) -> None:
@@ -112,9 +109,9 @@ def ingest_data(df_store: DataFrameStore) -> None:
 
 def data_in_db(df_store: DataFrameStore) -> bool:
     return ( 
-       df_store.table_has_data(TEAM_TABLE) and
-       df_store.table_has_data(PLAYER_TABLE) and
-       df_store.table_has_data(GAME_TABLE) and
-       df_store.table_has_data(SHOT_TABLE) and
-       df_store.table_has_data(GK_CHANGE_TABLE)
+       df_store.table_has_data(Tables.TEAM_TABLE) and
+       df_store.table_has_data(Tables.PLAYER_TABLE) and
+       df_store.table_has_data(Tables.GAME_TABLE) and
+       df_store.table_has_data(Tables.SHOT_TABLE) and
+       df_store.table_has_data(Tables.GK_CHANGE_TABLE)
     )

@@ -1,1 +1,1 @@
-from .data_collection import get_data
+from .data_ingestion import ingest_data, data_in_db

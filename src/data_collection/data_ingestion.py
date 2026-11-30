@@ -106,7 +106,17 @@ def get_games(df_store: DataFrameStore) -> None:
     df_store.save_data(df_gk_changes, GK_CHANGE_TABLE)
 
 
-def get_data(df_store: DataFrameStore) -> None:
+def ingest_data(df_store: DataFrameStore) -> None:
     get_teams(df_store)
     get_players(df_store)
     get_games(df_store)
+
+
+def data_in_db(df_store: DataFrameStore) -> bool:
+    return ( 
+       df_store.table_has_data(TEAM_TABLE) and
+       df_store.table_has_data(PLAYER_TABLE) and
+       df_store.table_has_data(GAME_TABLE) and
+       df_store.table_has_data(SHOT_TABLE) and
+       df_store.table_has_data(GK_CHANGE_TABLE)
+    )

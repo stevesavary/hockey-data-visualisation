@@ -25,13 +25,13 @@ FEATURE_COLUMNS = [
 ]
 
 class XgCalculator:
-    def __init__(self, df_store: DataFrameStore):
+    def __init__(self, df_store: DataFrameStore) -> None:
         self._df_store = df_store
         self._df_shot_data = pd.DataFrame()
         self._df_gk_changes = pd.DataFrame()
 
 
-    def _load_data(self):
+    def _load_data(self) -> None:
         self._df_shot_data = self._df_store.load_data(f'SELECT * FROM {Tables.SHOT_TABLE}')
         self._df_gk_changes = self._df_store.load_data(f'SELECT * FROM {Tables.GK_CHANGE_TABLE}')
 
@@ -169,7 +169,7 @@ class XgCalculator:
         return joblib.load(f'model/{model_file_name}.joblib')
 
 
-    def calculate_xg(self):
+    def calculate_xg(self) -> None:
         self._load_data()
 
         self._df_shot_data['_row_id'] = np.arange(len(self._df_shot_data))

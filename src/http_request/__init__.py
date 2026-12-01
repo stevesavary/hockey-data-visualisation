@@ -1,1 +1,0 @@
-from .http_request import fetch_payload

@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING
 
-from http_request import fetch_payload
+from http_client import HttpClient
 import pandas as pd
 
 from config import Tables, TEAMS_API_URL, PLAYERS_API_URL, GAMES_API_URL, SEASON, BASE_GAME_ID
@@ -12,6 +12,7 @@ if TYPE_CHECKING:
 class DataIngestor:
     def __init__(self, df_store: DataFrameStore) -> None:
         self._df_store = df_store
+        self._http_client = HttpClient()
 
 
     @classmethod
@@ -27,7 +28,7 @@ class DataIngestor:
 
     def _get_teams(self) -> None:
         print('Getting team data from public API')
-        payload = fetch_payload(TEAMS_API_URL)
+        payload = self._http_client.fetch_payload(TEAMS_API_URL)
         df = pd.DataFrame(
             payload, 
             columns=['teamId', 'shortName', 'name']
@@ -38,7 +39,7 @@ class DataIngestor:
 
     def _get_players(self) -> None:
         print('Getting player data from public API')
-        payload = fetch_payload(PLAYERS_API_URL)
+        payload = self._http_client.fetch_payload(PLAYERS_API_URL)
         df = pd.DataFrame(
             payload, 
             columns=['playerId', 'firstName', 'lastName', 'position']
@@ -53,7 +54,7 @@ class DataIngestor:
         game_id_range = str(SEASON) + BASE_GAME_ID
         for game_id in range(1, 365):
             try:
-                payload = fetch_payload(f'{GAMES_API_URL}{game_id_range}{game_id:03d}')
+                payload = self._http_client.fetch_payload(f'{GAMES_API_URL}{game_id_range}{game_id:03d}')
                 all_game_data.append(payload)
             except Exception as exp:
                 print(f'Exception while fetching data for game {game_id}: {exp}')

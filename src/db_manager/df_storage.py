@@ -40,7 +40,7 @@ class DataFrameStore:
 
     def table_has_data(self, table_name: str) -> bool:
         # Query to check whether the table exists
-        exists_query = "SELECT name FROM sqlite_master WHERE type='table' AND name=?;"
+        exists_query = 'SELECT name FROM sqlite_master WHERE type="table" AND name=?;'
         
         # Query to check whether the table contains data
         data_query = f'SELECT 1 FROM [{table_name}] LIMIT 1;'

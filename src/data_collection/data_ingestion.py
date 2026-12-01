@@ -9,109 +9,115 @@ if TYPE_CHECKING:
     from db_manager import DataFrameStore
 
 
-def get_teams(df_store: DataFrameStore) -> None:
-    print('Getting team data from public API')
-    payload = fetch_payload(TEAMS_API_URL)
-    df = pd.DataFrame(
-        payload, 
-        columns=['teamId', 'shortName', 'name']
-    ).rename(columns={'teamId': 'team_id', 'shortName': 'short_name'})
-    print('Saving team data to database')
-    df_store.save_data(df, Tables.TEAM_TABLE)
+class DataIngestor:
+    def __init__(self, df_store: DataFrameStore) -> None:
+        self._df_store = df_store
 
 
-def get_players(df_store: DataFrameStore) -> None:
-    print('Getting player data from public API')
-    payload = fetch_payload(PLAYERS_API_URL)
-    df = pd.DataFrame(
-        payload, 
-        columns=['playerId', 'firstName', 'lastName', 'position']
-    ).rename(columns={'playerId': 'player_id', 'firstName': 'first_name', 'lastName': 'last_name'})
-    print('Saving player data to database')
-    df_store.save_data(df, Tables.PLAYER_TABLE)
+    @classmethod
+    def data_in_db(cls, df_store: DataFrameStore) -> bool:
+        return ( 
+            df_store.table_has_data(Tables.TEAM_TABLE) and
+            df_store.table_has_data(Tables.PLAYER_TABLE) and
+            df_store.table_has_data(Tables.GAME_TABLE) and
+            df_store.table_has_data(Tables.SHOT_TABLE) and
+            df_store.table_has_data(Tables.GK_CHANGE_TABLE)
+        )
 
 
-def get_games(df_store: DataFrameStore) -> None:
-    print('Getting game data from public API')
-    all_game_data = []
-    game_id_range = str(SEASON) + BASE_GAME_ID
-    for game_id in range(1, 365):
-        try:
-            payload = fetch_payload(f'{GAMES_API_URL}{game_id_range}{game_id:03d}')
-            all_game_data.append(payload)
-        except Exception as exp:
-            print(f'Exception while fetching data for game {game_id}: {exp}')
-
-    games = [
-        {
-            'game_id': game_data['overview']['gameId'], 
-            'home_team_id': game_data['overview']['homeTeamId'],
-            'away_team_id': game_data['overview']['awayTeamId'],
-            'home_score': game_data['overview']['homeTeamResult'], 
-            'away_score': game_data['overview']['awayTeamResult'],
-            'is_overtime': game_data['overview']['isOvertime']
-        }
-        for game_data in all_game_data
-        if 'shotsHome' in game_data and 'shotsAway' in game_data and len(game_data['shotsHome']) > 1 and len(game_data['shotsAway']) > 1
-    ]
-    df_game = pd.DataFrame(games)
-
-    home_shots = [
-        {'game_id': game_data['overview']['gameId'], 'team_id': game_data['overview']['homeTeamId'], **shot} 
-        for game_data in all_game_data 
-        for shot in game_data['shotsHome']
-        if 'shotsHome' in game_data
-    ]
-    away_shots = [
-        {'game_id': game_data['overview']['gameId'], 'team_id': game_data['overview']['awayTeamId'], **shot} 
-        for game_data in all_game_data 
-        for shot in game_data['shotsAway']
-        if 'shotsAway' in game_data
-    ]
-    df_shot = pd.DataFrame(
-        home_shots + away_shots, 
-        columns=['game_id', 'team_id', 'pid', 'sec', 'time', 'type', 'sit', 'posX', 'posY']
-    ).rename(columns={'pid': 'player_id'})
-
-    # Extract 'in' and 'out' actions from the actions data to get empty net time to create the is_en variable
-    # Format of the actions field:
-    # 'actions': [
-    #   {
-    #       'third': '1',
-    #       'actions': [
-    #           'teamId': unique ID of the team that did the action
-    #           'action': 'goal' / 'faul' / 'in' / 'out',
-    #           'time': game time as a string (ex: '4724' = 47 minutes 24 seconds)
-    #       ]
-    #   },
-    #   ... (same for 2nd and 3rd period) ...
-    # ]
-    gk_actions = [
-        {'game_id': game_data['overview']['gameId'], **action}
-        for game_data in all_game_data
-        for actions_by_period in game_data['actions']
-        for action in actions_by_period['actions']
-        if 'actions' in game_data and action['action'] in ['in', 'out']
-    ]
-    df_gk_changes = pd.DataFrame(gk_actions)
-
-    print('Saving game data to database')
-    df_store.save_data(df_game, Tables.GAME_TABLE)
-    df_store.save_data(df_shot, Tables.SHOT_TABLE)
-    df_store.save_data(df_gk_changes, Tables.GK_CHANGE_TABLE)
+    def _get_teams(self) -> None:
+        print('Getting team data from public API')
+        payload = fetch_payload(TEAMS_API_URL)
+        df = pd.DataFrame(
+            payload, 
+            columns=['teamId', 'shortName', 'name']
+        ).rename(columns={'teamId': 'team_id', 'shortName': 'short_name'})
+        print('Saving team data to database')
+        self._df_store.save_data(df, Tables.TEAM_TABLE)
 
 
-def ingest_data(df_store: DataFrameStore) -> None:
-    get_teams(df_store)
-    get_players(df_store)
-    get_games(df_store)
+    def _get_players(self) -> None:
+        print('Getting player data from public API')
+        payload = fetch_payload(PLAYERS_API_URL)
+        df = pd.DataFrame(
+            payload, 
+            columns=['playerId', 'firstName', 'lastName', 'position']
+        ).rename(columns={'playerId': 'player_id', 'firstName': 'first_name', 'lastName': 'last_name'})
+        print('Saving player data to database')
+        self._df_store.save_data(df, Tables.PLAYER_TABLE)
 
 
-def data_in_db(df_store: DataFrameStore) -> bool:
-    return ( 
-       df_store.table_has_data(Tables.TEAM_TABLE) and
-       df_store.table_has_data(Tables.PLAYER_TABLE) and
-       df_store.table_has_data(Tables.GAME_TABLE) and
-       df_store.table_has_data(Tables.SHOT_TABLE) and
-       df_store.table_has_data(Tables.GK_CHANGE_TABLE)
-    )
+    def _get_games(self) -> None:
+        print('Getting game data from public API')
+        all_game_data = []
+        game_id_range = str(SEASON) + BASE_GAME_ID
+        for game_id in range(1, 365):
+            try:
+                payload = fetch_payload(f'{GAMES_API_URL}{game_id_range}{game_id:03d}')
+                all_game_data.append(payload)
+            except Exception as exp:
+                print(f'Exception while fetching data for game {game_id}: {exp}')
+
+        games = [
+            {
+                'game_id': game_data['overview']['gameId'], 
+                'home_team_id': game_data['overview']['homeTeamId'],
+                'away_team_id': game_data['overview']['awayTeamId'],
+                'home_score': game_data['overview']['homeTeamResult'], 
+                'away_score': game_data['overview']['awayTeamResult'],
+                'is_overtime': game_data['overview']['isOvertime']
+            }
+            for game_data in all_game_data
+            if 'shotsHome' in game_data and 'shotsAway' in game_data and len(game_data['shotsHome']) > 1 and len(game_data['shotsAway']) > 1
+        ]
+        df_game = pd.DataFrame(games)
+
+        home_shots = [
+            {'game_id': game_data['overview']['gameId'], 'team_id': game_data['overview']['homeTeamId'], **shot} 
+            for game_data in all_game_data 
+            for shot in game_data['shotsHome']
+            if 'shotsHome' in game_data
+        ]
+        away_shots = [
+            {'game_id': game_data['overview']['gameId'], 'team_id': game_data['overview']['awayTeamId'], **shot} 
+            for game_data in all_game_data 
+            for shot in game_data['shotsAway']
+            if 'shotsAway' in game_data
+        ]
+        df_shot = pd.DataFrame(
+            home_shots + away_shots, 
+            columns=['game_id', 'team_id', 'pid', 'sec', 'time', 'type', 'sit', 'posX', 'posY']
+        ).rename(columns={'pid': 'player_id'})
+
+        # Extract 'in' and 'out' actions from the actions data to get empty net time to create the is_en variable
+        # Format of the actions field:
+        # 'actions': [
+        #   {
+        #       'third': '1',
+        #       'actions': [
+        #           'teamId': unique ID of the team that did the action
+        #           'action': 'goal' / 'faul' / 'in' / 'out',
+        #           'time': game time as a string (ex: '4724' = 47 minutes 24 seconds)
+        #       ]
+        #   },
+        #   ... (same for 2nd and 3rd period) ...
+        # ]
+        gk_actions = [
+            {'game_id': game_data['overview']['gameId'], **action}
+            for game_data in all_game_data
+            for actions_by_period in game_data['actions']
+            for action in actions_by_period['actions']
+            if 'actions' in game_data and action['action'] in ['in', 'out']
+        ]
+        df_gk_changes = pd.DataFrame(gk_actions)
+
+        print('Saving game data to database')
+        self._df_store.save_data(df_game, Tables.GAME_TABLE)
+        self._df_store.save_data(df_shot, Tables.SHOT_TABLE)
+        self._df_store.save_data(df_gk_changes, Tables.GK_CHANGE_TABLE)
+
+
+    def get_data_from_api(self) -> None:
+        self._get_teams()
+        self._get_players()
+        self._get_games()

@@ -1,1 +1,1 @@
-from .data_ingestion import ingest_data, data_in_db
+from .data_ingestion import DataIngestor

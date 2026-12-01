@@ -1,6 +1,6 @@
 from db_manager import SQLConnectionManager, DataFrameStore
 from config import Tables
-from .get_xg import get_xg
+from .xg_calculator import XgCalculator
 
 
 def create_table_from_query(connection_manager: SQLConnectionManager, table_name: str, query: str) -> None:
@@ -64,10 +64,13 @@ def process_player_stat(connection_manager: SQLConnectionManager):
     create_table_from_query(connection_manager, Tables.PLAYER_STAT_TABLE, query)
 
 
-def process_data(connection_manager: SQLConnectionManager, dfs: DataFrameStore):
+def process_data(connection_manager: SQLConnectionManager, df_store: DataFrameStore):
     print('Calculating expected goals')
-    get_xg(dfs)
+    xg_calc = XgCalculator(df_store)
+    xg_calc.calculate_xg()
+
     print('Processing player stats')
     process_player_stat(connection_manager)
+    
     print('Processing team stats')
     process_team_stat(connection_manager)

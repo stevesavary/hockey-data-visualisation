@@ -3,7 +3,8 @@ import sys
 from db_manager import SQLConnectionManager, DataFrameStore
 from data_collection import DataIngestor
 from data_processing import DataProcessor
-from ui import show_data
+from display_queries import DisplayData
+from ui import UI
 from config import DB_PATH
 
 
@@ -22,7 +23,9 @@ def main():
     data_processor = DataProcessor(connection_manager, df_store)
     data_processor.generate_tables()
 
-    show_data(df_store)
+    display_data = DisplayData(df_store)
+    ui = UI(display_data)
+    ui.show()
 
 
 if __name__ == '__main__':

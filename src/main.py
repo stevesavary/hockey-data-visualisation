@@ -2,8 +2,8 @@ import sys
 
 from db_manager import SQLConnectionManager, DataFrameStore
 from data_collection import DataIngestor
-from processing import DataProcessor
-from display import show_data
+from data_processing import DataProcessor
+from ui import show_data
 from config import DB_PATH
 
 
@@ -21,7 +21,7 @@ def main():
     
     data_processor = DataProcessor(connection_manager, df_store)
     data_processor.generate_tables()
-    
+
     show_data(df_store)
 
 

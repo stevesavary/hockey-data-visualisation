@@ -5,7 +5,7 @@ from config import SEASON
 
 def render_header():
     st.markdown(
-        f"<h1 style='text-align: center;'>NL xG Statistics - {SEASON-1}/{SEASON} Season</h1>", 
+        f"<h1 style='text-align: center;'>NL xG Statistics - {SEASON-1}-{SEASON} Season</h1>", 
         unsafe_allow_html=True
     )
 

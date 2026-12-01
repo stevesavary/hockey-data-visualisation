@@ -1,1 +1,1 @@
-from .process_data import process_data
+from .data_processor import DataProcessor

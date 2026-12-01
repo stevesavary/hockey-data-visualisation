@@ -2,7 +2,7 @@ import sys
 
 from db_manager import SQLConnectionManager, DataFrameStore
 from data_collection import DataIngestor
-from processing import process_data
+from processing import DataProcessor
 from display import show_data
 from config import DB_PATH
 
@@ -18,7 +18,10 @@ def main():
     if get_from_api:
         data_ingestor = DataIngestor(df_store)
         data_ingestor.get_data_from_api()
-    process_data(connection_manager, df_store)
+    
+    data_processor = DataProcessor(connection_manager, df_store)
+    data_processor.generate_tables()
+    
     show_data(df_store)
 
 

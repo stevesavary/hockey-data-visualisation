@@ -1,0 +1,85 @@
+from typing import TYPE_CHECKING
+
+from db_manager import SQLConnectionManager, DataFrameStore
+from config import Tables
+from .xg_calculator import XgCalculator
+
+if TYPE_CHECKING:
+    from sqlite3 import Connection
+
+
+class DataProcessor:
+    TABLE_QUERIES = {
+        Tables.GAME_XG_TABLE: """
+            SELECT 
+                game.game_id, 
+                home_team_id, 
+                away_team_id, 
+                home_score, 
+                away_score, 
+                is_overtime, 
+                home_xg,
+                away_xg
+            FROM game
+            INNER JOIN (
+                SELECT game_id, team_id, SUM(xg) AS home_xg FROM shot GROUP BY shot.game_id, shot.team_id
+            ) game_home_xg ON game.game_id=game_home_xg.game_id AND game.home_team_id=game_home_xg.team_id
+            INNER JOIN (
+                SELECT game_id, team_id, SUM(xg) AS away_xg FROM shot GROUP BY shot.game_id, shot.team_id
+            ) game_away_xg ON game.game_id=game_away_xg.game_id AND game.away_team_id=game_away_xg.team_id
+        """,
+
+        Tables.TEAM_STAT_TABLE: """
+            SELECT 
+                team.team_id, 
+                team.short_name, 
+                COUNT(team.team_id) AS gp,
+                SUM(gf) AS gf, 
+                SUM(ga) AS ga, 
+                SUM(xgf) AS xgf, 
+                SUM(xga) AS xga 
+            FROM team INNER JOIN(
+                SELECT home_team_id AS team_id, home_score AS gf, away_score AS ga, home_xg AS xgf, away_xg AS xga FROM game_xg
+                UNION ALL
+                SELECT away_team_id AS team_id, away_score AS gf, home_score AS ga, away_xg AS xgf, home_xg AS xga FROM game_xg
+            ) all_score ON team.team_id=all_score.team_id
+            GROUP BY team.team_id
+        """,
+
+        Tables.PLAYER_STAT_TABLE: """
+            SELECT
+                player.player_id,
+                player.first_name, 
+                player.last_name, 
+                player.position,
+                COUNT(CASE WHEN type='GOAL' THEN 1 END) AS g,
+                SUM(xG) AS xg
+            FROM player INNER JOIN shot ON player.player_id=shot.player_id 
+            GROUP BY player.player_id
+        """
+    }
+
+
+    def __init__(self, connection_manager: SQLConnectionManager, df_store: DataFrameStore) -> None:
+        self._connection_manager = connection_manager
+        self._df_store = df_store
+
+
+    def _create_table_from_query(self, conn: Connection, table_name: str, query: str) -> None:
+        conn.cursor().execute(f'DROP TABLE IF EXISTS {table_name};')
+        conn.cursor().execute(f'CREATE TABLE IF NOT EXISTS {table_name} AS {query};')
+
+
+    def _create_all_tables(self, ):
+        with self._connection_manager.get_connection() as conn:
+            for table_name, query in self.TABLE_QUERIES.items():
+                print(f'Creating table {table_name}')
+                self._create_table_from_query(conn, table_name, query)
+
+
+    def generate_tables(self):
+        print('Calculating expected goals')
+        xg_calc = XgCalculator(self._df_store)
+        xg_calc.calculate_xg()
+
+        self._create_all_tables()

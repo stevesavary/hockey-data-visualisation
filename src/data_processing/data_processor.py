@@ -65,6 +65,11 @@ class DataProcessor:
         self._df_store = df_store
 
 
+    @classmethod
+    def processed_data_in_db(cls, df_store: DataFrameStore) -> bool:
+        return all(df_store.table_has_data(table_name) for table_name in cls.TABLE_QUERIES)
+
+
     def _create_table_from_query(self, conn: Connection, table_name: str, query: str) -> None:
         conn.cursor().execute(f'DROP TABLE IF EXISTS {table_name};')
         conn.cursor().execute(f'CREATE TABLE IF NOT EXISTS {table_name} AS {query};')

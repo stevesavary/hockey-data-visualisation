@@ -16,7 +16,7 @@ class DataIngestor:
 
 
     @classmethod
-    def data_in_db(cls, df_store: DataFrameStore) -> bool:
+    def raw_data_in_db(cls, df_store: DataFrameStore) -> bool:
         return ( 
             df_store.table_has_data(Tables.TEAM_TABLE) and
             df_store.table_has_data(Tables.PLAYER_TABLE) and

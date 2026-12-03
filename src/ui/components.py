@@ -1,16 +1,8 @@
 import streamlit as st
 import pandas as pd
-from config import SEASON
 
 
-def render_header():
-    st.markdown(
-        f"<h1 style='text-align: center;'>NL xG Statistics - {SEASON-1}-{SEASON} Season</h1>", 
-        unsafe_allow_html=True
-    )
-
-
-def render_team_stats(df_team_stats: pd.DataFrame):
+def team_stats(df_team_stats: pd.DataFrame):
     st.write('Teams xG Stats')
     st.dataframe(
         df_team_stats.sort_values(
@@ -21,7 +13,7 @@ def render_team_stats(df_team_stats: pd.DataFrame):
     )
 
 
-def render_player_stats(df_player_stats: pd.DataFrame):
+def player_stats(df_player_stats: pd.DataFrame):
     st.write('Players xG Stats')
     st.dataframe(
         df_player_stats.sort_values(

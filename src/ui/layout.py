@@ -1,6 +1,8 @@
 from typing import TYPE_CHECKING
+import streamlit as st
 
-from .render import render_header, render_team_stats, render_player_stats
+from . import pages
+from config import SEASON
 
 if TYPE_CHECKING:
     from display_queries import DisplayData
@@ -12,9 +14,31 @@ class UI:
 
 
     def show(self):
-        df_team = self._display_data.get_team_data()
-        df_player = self._display_data.get_player_data()
+        layout = Layout()
 
-        render_header()
-        render_team_stats(df_team)
-        render_player_stats(df_player)
+        layout.render_header()
+        selected_page = layout.render_sidebar()
+
+        # Do not use a dictionary to match page names to class as it would instantiate every page every time the code is executed
+        match selected_page:
+            case 'Team':
+                page = pages.TeamPage(self._display_data)
+            case 'Player':
+                page = pages.PlayerPage(self._display_data)
+
+        page.render()
+
+
+class Layout:
+    def render_header(self):
+        st.markdown(
+            f'<h1 style="text-align: center;">NL xG Statistics - {SEASON-1}-{SEASON} Season</h1>', 
+            unsafe_allow_html=True
+        )
+
+
+    def render_sidebar(self):
+        return st.sidebar.radio(
+                'Navigation',
+                ['Team', 'Player']
+            )

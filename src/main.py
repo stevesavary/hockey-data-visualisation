@@ -8,6 +8,26 @@ from display_queries import DisplayData
 from ui import UI
 from config import DB_PATH
 
+st.markdown(
+    """
+    <style>
+    /* Reduce padding at the top and use full width */
+    .block-container {
+        padding-top: 0.8rem !important;
+        padding-bottom: 2rem;
+        padding-left: 2rem;
+        padding-right: 2rem;
+        max-width: 100% !important;
+    }
+    [data-testid="stSidebar"] {
+        min-width: 150px;
+        max-width: 150px;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True
+)
+
 
 @st.cache_resource
 def init_app(db_path: str) -> DataFrameStore:

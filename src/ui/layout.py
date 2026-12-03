@@ -32,7 +32,7 @@ class UI:
 class Layout:
     def render_header(self):
         st.markdown(
-            f'<h1 style="text-align: center;">NL xG Statistics - {SEASON-1}-{SEASON} Season</h1>', 
+            f'<h1 style="text-align: center;">National League xG Statistics - {SEASON-1}-{SEASON-2000} Season</h1>', 
             unsafe_allow_html=True
         )
 

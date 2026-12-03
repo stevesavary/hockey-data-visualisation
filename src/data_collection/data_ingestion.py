@@ -18,11 +18,11 @@ class DataIngestor:
     @classmethod
     def raw_data_in_db(cls, df_store: DataFrameStore) -> bool:
         return ( 
-            df_store.table_has_data(Tables.TEAM_TABLE) and
-            df_store.table_has_data(Tables.PLAYER_TABLE) and
-            df_store.table_has_data(Tables.GAME_TABLE) and
-            df_store.table_has_data(Tables.SHOT_TABLE) and
-            df_store.table_has_data(Tables.GK_CHANGE_TABLE)
+            df_store.table_has_data(Tables.TEAM) and
+            df_store.table_has_data(Tables.PLAYER) and
+            df_store.table_has_data(Tables.GAME) and
+            df_store.table_has_data(Tables.SHOT) and
+            df_store.table_has_data(Tables.GK_CHANGE)
         )
 
 
@@ -34,7 +34,7 @@ class DataIngestor:
             columns=['teamId', 'shortName', 'name']
         ).rename(columns={'teamId': 'team_id', 'shortName': 'short_name'})
         print('Saving team data to database')
-        self._df_store.save_data(df, Tables.TEAM_TABLE)
+        self._df_store.save_data(df, Tables.TEAM)
 
 
     def _get_players(self) -> None:
@@ -45,7 +45,7 @@ class DataIngestor:
             columns=['playerId', 'firstName', 'lastName', 'position']
         ).rename(columns={'playerId': 'player_id', 'firstName': 'first_name', 'lastName': 'last_name'})
         print('Saving player data to database')
-        self._df_store.save_data(df, Tables.PLAYER_TABLE)
+        self._df_store.save_data(df, Tables.PLAYER)
 
 
     def _get_games(self) -> None:
@@ -113,9 +113,9 @@ class DataIngestor:
         df_gk_changes = pd.DataFrame(gk_actions)
 
         print('Saving game data to database')
-        self._df_store.save_data(df_game, Tables.GAME_TABLE)
-        self._df_store.save_data(df_shot, Tables.SHOT_TABLE)
-        self._df_store.save_data(df_gk_changes, Tables.GK_CHANGE_TABLE)
+        self._df_store.save_data(df_game, Tables.GAME)
+        self._df_store.save_data(df_shot, Tables.SHOT)
+        self._df_store.save_data(df_gk_changes, Tables.GK_CHANGE)
 
 
     def get_data_from_api(self) -> None:

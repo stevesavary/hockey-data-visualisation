@@ -10,7 +10,7 @@ if TYPE_CHECKING:
 
 class DataProcessor:
     TABLE_QUERIES = {
-        Tables.GAME_XG_TABLE: """
+        Tables.GAME_XG: """
             SELECT 
                 game.game_id, 
                 home_team_id, 
@@ -29,10 +29,11 @@ class DataProcessor:
             ) game_away_xg ON game.game_id=game_away_xg.game_id AND game.away_team_id=game_away_xg.team_id
         """,
 
-        Tables.TEAM_STAT_TABLE: """
+        Tables.TEAM_STAT: """
             SELECT 
                 team.team_id, 
-                team.short_name, 
+                team.name, 
+                team.short_name,
                 COUNT(team.team_id) AS gp,
                 SUM(gf) AS gf, 
                 SUM(ga) AS ga, 
@@ -46,7 +47,7 @@ class DataProcessor:
             GROUP BY team.team_id
         """,
 
-        Tables.PLAYER_STAT_TABLE: """
+        Tables.PLAYER_STAT: """
             SELECT
                 player.player_id,
                 player.first_name, 
@@ -56,6 +57,22 @@ class DataProcessor:
                 SUM(xG) AS xg
             FROM player INNER JOIN shot ON player.player_id=shot.player_id 
             GROUP BY player.player_id
+        """,
+
+        Tables.XG_STANDING: """
+            SELECT 
+                name,
+                SUM(w) AS w,
+                SUM(l) AS l,
+                SUM(xgf) AS xgf,
+                SUM(xga) AS xga
+            FROM (
+            SELECT home_team_id AS team_id, home_xg AS xgf, away_xg AS xga, home_xg > away_xg AS w, away_xg > home_xg AS l FROM game_xg
+            UNION ALL
+            SELECT away_team_id AS team_id, away_xg AS xgf, home_xg AS xga, away_xg > home_xg AS w, home_xg > away_xg AS l FROM game_xg
+            ) games
+            INNER JOIN team on team.team_id = games.team_id
+            GROUP BY team.team_id
         """
     }
 

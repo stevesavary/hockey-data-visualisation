@@ -20,8 +20,8 @@ st.markdown(
         max-width: 100% !important;
     }
     [data-testid="stSidebar"] {
-        min-width: 150px;
-        max-width: 150px;
+        min-width: 180px;
+        max-width: 180px;
     }
     </style>
     """,
@@ -38,7 +38,7 @@ def init_app(db_path: str) -> DataFrameStore:
     processed_data_available_in_db = DataProcessor.processed_data_in_db(df_store)
     
     get_from_api = '--api' in sys.argv or not raw_data_available_in_db
-    process = '--process' in sys.argv or not processed_data_available_in_db
+    process = '--process' in sys.argv or not processed_data_available_in_db or get_from_api
 
     if get_from_api:
         data_ingestor = DataIngestor(df_store)

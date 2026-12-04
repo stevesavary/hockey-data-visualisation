@@ -1,4 +1,5 @@
 from typing import TYPE_CHECKING
+import streamlit as st
 
 from config import Tables
 
@@ -12,7 +13,8 @@ class DisplayData:
         self._df_store = df_store
 
 
-    def get_team_data(self) -> pd.DataFrame:
+    @st.cache_data
+    def get_team_data(_self) -> pd.DataFrame:
         query = f"""
             SELECT 
                 name, short_name, gp,
@@ -22,10 +24,11 @@ class DisplayData:
             FROM {Tables.TEAM_STAT}
             ORDER BY name
         """
-        return self._df_store.load_data(query)
+        return _self._df_store.load_data(query)
 
 
-    def get_xg_standing(self) -> pd.DataFrame:
+    @st.cache_data
+    def get_xg_standing(_self) -> pd.DataFrame:
         query = f"""
             SELECT
                 name,
@@ -34,14 +37,16 @@ class DisplayData:
             FROM {Tables.XG_STANDING}
             ORDER BY w DESC, diff DESC
         """
-        return self._df_store.load_data(query)
+        return _self._df_store.load_data(query)
 
 
-    def get_player_data(self) -> pd.DataFrame:
+    @st.cache_data
+    def get_player_data(_self) -> pd.DataFrame:
         query = f"""
             SELECT 
-                first_name, last_name, position,
+                first_name || " " || last_name AS name, position,
                 g, xg, g-xg AS gvsxg
             FROM {Tables.PLAYER_STAT}
+            ORDER BY gvsxg DESC
         """
-        return self._df_store.load_data(query)
+        return _self._df_store.load_data(query)

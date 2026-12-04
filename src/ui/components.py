@@ -6,7 +6,7 @@ from matplotlib.offsetbox import OffsetImage, AnnotationBbox
 import matplotlib.image as mpimg
 
 
-def dataframe(df: pd.DataFrame, column_config: dict | None=None):
+def team_dataframe(df: pd.DataFrame, column_config: dict | None=None) -> None:
     format_dict = {
         col: '{:,.2f}'
         for col in df.select_dtypes(include='float').columns
@@ -20,7 +20,37 @@ def dataframe(df: pd.DataFrame, column_config: dict | None=None):
     )    
 
 
-def scatterplot(plot_data: list[dict], x_label: str='', y_label: str=''):
+def player_dataframe(df: pd.DataFrame, column_config: dict | None=None) -> None:
+    format_dict = {
+        col: '{:,.2f}'
+        for col in df.select_dtypes(include='float').columns
+    }
+
+    filter_options = {
+        'A': 'All',
+        'F': 'Forwards',
+        'D': 'Defensemen',
+        'G': 'Goaltenders',
+    }
+    position_filter = st.selectbox(
+        'Position Filter', 
+        options=list(filter_options.keys()),
+        format_func=lambda key: filter_options[key],
+        width=150
+    )
+    if position_filter != 'A':
+        df = df[df['position'] == position_filter]    
+
+    st.dataframe(
+       df.style.format(format_dict),  # type: ignore
+        height=600,
+        width=600,
+        hide_index=True,
+        column_config=column_config
+    )         
+
+
+def team_scatterplot(plot_data: list[dict], x_label: str='', y_label: str='') -> None:
     max_x = max(d['x'] for d in plot_data)
     min_x = min(d['x'] for d in plot_data)
     max_y = max(d['y'] for d in plot_data)
@@ -47,15 +77,4 @@ def scatterplot(plot_data: list[dict], x_label: str='', y_label: str=''):
     ax.set_ylabel(y_label, fontsize=8)
     ax.tick_params(labelsize=8)
 
-    st.pyplot(fig, width='content')
-
-
-def player_stats(df_player_stats: pd.DataFrame):
-    st.write('Players xG Stats')
-    st.dataframe(
-        df_player_stats.sort_values(
-            by="gvsxg",
-            ascending=False
-        ),
-        hide_index=True
-    )   
+    st.pyplot(fig, width='content') 

@@ -1,8 +1,8 @@
 from typing import TYPE_CHECKING
+import pandas as pd
+import streamlit as st
 
 from http_client import HttpClient
-import pandas as pd
-
 from config import Tables, TEAMS_API_URL, PLAYERS_API_URL, GAMES_API_URL, SEASON, BASE_GAME_ID
 
 if TYPE_CHECKING:
@@ -44,6 +44,7 @@ class DataIngestor:
             payload, 
             columns=['playerId', 'firstName', 'lastName', 'position']
         ).rename(columns={'playerId': 'player_id', 'firstName': 'first_name', 'lastName': 'last_name'})
+        df['position'] = df['position'].str[0].str.upper()
         print('Saving player data to database')
         self._df_store.save_data(df, Tables.PLAYER)
 
@@ -118,7 +119,8 @@ class DataIngestor:
         self._df_store.save_data(df_gk_changes, Tables.GK_CHANGE)
 
 
-    def get_data_from_api(self) -> None:
-        self._get_teams()
-        self._get_players()
-        self._get_games()
+    @st.cache_data
+    def get_data_from_api(_self) -> None:
+        _self._get_teams()
+        _self._get_players()
+        _self._get_games()

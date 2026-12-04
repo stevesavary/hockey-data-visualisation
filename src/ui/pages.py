@@ -9,28 +9,28 @@ if TYPE_CHECKING:
 
 
 class Page(ABC):
-    def __init__(self, display_data: DisplayData):
+    def __init__(self, display_data: DisplayData) -> None:
         self._display_data = display_data
 
     @abstractmethod
-    def render(self):
+    def render(self) -> None:
         pass
 
 
 class TeamPage(Page):
-    def render(self):
-        df_team_data = self._display_data.get_team_data()
+    def render(self) -> None:
+        df_team_stats = self._display_data.get_team_data()
 
         left_pad, main_col, right_pad = st.columns([1, 4, 1])
 
         with main_col:
             st.markdown('<h5 style="text-align: center;">Expected Goals For vs Against</h5>', unsafe_allow_html=True)
-            df_plot_data = df_team_data[['gp', 'xgf', 'xga', 'short_name']]
+            df_plot_data = df_team_stats[['gp', 'xgf', 'xga', 'short_name']]
             df_plot_data['xgf'] = df_plot_data['xgf'] / df_plot_data['gp']
             df_plot_data['xga'] = df_plot_data['xga'] / df_plot_data['gp']
             df_plot_data.drop('gp', axis=1)
             df_plot_data.rename(columns={'xgf': 'x', 'xga': 'y', 'short_name': 'img'}, inplace=True)
-            components.scatterplot(df_plot_data.to_dict(orient='records'), x_label='xG For per game', y_label='xG Against per game')
+            components.team_scatterplot(df_plot_data.to_dict(orient='records'), x_label='xG For per game', y_label='xG Against per game')
 
         left_col, right_col = st.columns([1, 1], gap='large')
 
@@ -49,7 +49,7 @@ class TeamPage(Page):
                 'diffvsx': 'GD-xGD',
             }
             st.markdown('<h6>Teams Statistics</h6>', unsafe_allow_html=True)
-            components.dataframe(df_team_data.drop(columns=['short_name']), column_config=column_config)
+            components.team_dataframe(df_team_stats.drop(columns=['short_name']), column_config=column_config)
             st.text('GF: Goals For\txGF: Expected Goals For\tGA: Goals Against\txGA: Expected Goals Against\nGD: Goal Difference\txGF: Expected Goal Difference')
 
         with right_col:
@@ -63,10 +63,17 @@ class TeamPage(Page):
                 'diff': 'Goal Diff',
             }
             st.markdown('<h6>Expected Standings</h6>', unsafe_allow_html=True)
-            components.dataframe(self._display_data.get_xg_standing(), column_config=column_config)
+            components.team_dataframe(self._display_data.get_xg_standing(), column_config=column_config)
 
 
 class PlayerPage(Page):
-    def render(self):
-        df = self._display_data.get_player_data()
-        components.player_stats(df)
+    def render(self) -> None:
+        df_player_stats = self._display_data.get_player_data()
+        column_config={
+            'name': st.column_config.TextColumn(label='Player', width=200),
+            'position': st.column_config.TextColumn(label='Position', width=100),
+            'g': st.column_config.NumberColumn(label='Actual Goals', width=100),
+            'xg': st.column_config.NumberColumn(label='Expected Goals', width=100),
+            'gvsxg': st.column_config.NumberColumn(label='G-xG', width=100),
+        }
+        components.player_dataframe(df_player_stats, column_config=column_config)

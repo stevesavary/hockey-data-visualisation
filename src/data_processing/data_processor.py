@@ -1,4 +1,5 @@
 from typing import TYPE_CHECKING
+import streamlit as st
 
 from db_manager import SQLConnectionManager, DataFrameStore
 from config import Tables
@@ -99,9 +100,10 @@ class DataProcessor:
                 self._create_table_from_query(conn, table_name, query)
 
 
-    def generate_tables(self):
+    @st.cache_data
+    def generate_tables(_self):
         print('Calculating expected goals')
-        xg_calc = XgCalculator(self._df_store)
+        xg_calc = XgCalculator(_self._df_store)
         xg_calc.calculate_xg()
 
-        self._create_all_tables()
+        _self._create_all_tables()

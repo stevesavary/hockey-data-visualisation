@@ -13,7 +13,7 @@ class UI:
         self._display_data = display_data
 
 
-    def show(self):
+    def show(self) -> None:
         layout = Layout()
 
         layout.render_header()
@@ -30,7 +30,7 @@ class UI:
 
 
 class Layout:
-    def render_header(self):
+    def render_header(self) -> None:
         st.markdown(
             f'<h1 style="text-align: center;">National League xG Statistics - {SEASON-1}-{SEASON-2000} Season</h1>', 
             unsafe_allow_html=True
@@ -38,7 +38,7 @@ class Layout:
         st.write('')
 
 
-    def render_sidebar(self):
+    def render_sidebar(self) -> str:
         return st.sidebar.radio(
                 'Navigation',
                 ['Team Stats', 'Player Stats']

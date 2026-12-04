@@ -1,3 +1,4 @@
+from matplotlib.ticker import MaxNLocator
 import streamlit as st
 import pandas as pd
 import math
@@ -78,4 +79,23 @@ def team_scatterplot(plot_data: list[dict], x_label: str='', y_label: str='') ->
     ax.set_ylabel(y_label, fontsize=8)
     ax.tick_params(labelsize=8)
 
-    st.pyplot(fig, width='content') 
+    st.pyplot(fig, width='content')
+
+
+def player_scatterplot(x: pd.Series, y: pd.Series, labels: pd.Series, x_label: str='', y_label: str='') -> None:
+    fig, ax = plt.subplots(figsize=(6, 4))
+
+    ax.scatter(x, y, color="blue", alpha=0.6, marker='.')
+    for index, label in enumerate(labels):
+        ax.annotate(label, (x[index], y[index]), fontsize=4, xytext=(0, 2), textcoords='offset points', rotation=45)
+
+    ax.plot([0, max(x)], [0, max(x)],
+         linestyle='--', linewidth=1, alpha=0.7)
+        
+    ax.set_facecolor('#F1DDC6')
+    ax.yaxis.set_major_locator(MaxNLocator(integer=True))
+    ax.grid(True, linestyle='--', linewidth=0.5, alpha=0.7)
+    ax.set_xlabel(x_label)
+    ax.set_ylabel(y_label)
+
+    st.pyplot(fig)

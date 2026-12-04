@@ -70,6 +70,18 @@ class PlayerPage(Page):
     def render(self) -> None:
         df_player_xg = self._display_data.get_player_data()
 
+        left_pad, main_col, right_pad = st.columns([1, 4, 1])
+
+        with main_col:
+            st.markdown('<h5 style="text-align: center;">Actual Goals vs Expected Goals</h5>', unsafe_allow_html=True)
+            components.player_scatterplot(
+                df_player_xg['xg'], 
+                df_player_xg['g'], 
+                df_player_xg['name'],
+                x_label='Expected Goals', 
+                y_label='Actual Goals'
+            )
+
         left_col, right_col = st.columns([1, 1], gap='large')
 
         with left_col:

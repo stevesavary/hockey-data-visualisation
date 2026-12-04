@@ -48,7 +48,10 @@ class DisplayData:
                 g, xg, g-xg AS diff,
                 esg, esxg, esg-esxg AS esdiff,
                 ppg, ppxg, ppg-ppxg AS ppdiff,
-                shg, shxg, shg-shxg AS shdiff
+                shg, shxg, shg-shxg AS shdiff,
+                100*esxg / NULLIF(xg, 0) AS espct,
+                100*ppxg / NULLIF(xg, 0) AS pppct,
+                100*shxg / NULLIF(xg, 0) AS shpct
             FROM {Tables.PLAYER_STAT}
             ORDER BY diff DESC
         """

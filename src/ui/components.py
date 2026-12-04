@@ -20,27 +20,11 @@ def team_dataframe(df: pd.DataFrame, column_config: dict | None=None) -> None:
     )    
 
 
-def player_dataframe(df: pd.DataFrame, column_config: dict | None=None) -> None:
+def player_dataframe(df: pd.DataFrame, key:str, column_config: dict | None=None) -> None:
     format_dict = {
         col: '{:,.2f}'
         for col in df.select_dtypes(include='float').columns
     }
-
-    situation_fields = {
-        'Total': ['g', 'xg', 'diff'],
-        'Even Strength': ['esg', 'esxg', 'esdiff'],
-        'Power Play': ['ppg', 'ppxg', 'ppdiff'],
-        'Short Handed': ['shg', 'shxg', 'shdiff']
-    }
-    situation = st.segmented_control(
-        'Situation Selection',
-        options=list(situation_fields.keys()),
-        default='Total',
-        label_visibility='collapsed'
-    )
-    df = df[['name', 'position'] + situation_fields[situation]].rename( # type: ignore
-        columns=dict(zip(situation_fields[situation], situation_fields['Total'])) # type: ignore
-    ) 
 
     position_filter_options = {
         'A': 'All',
@@ -52,7 +36,8 @@ def player_dataframe(df: pd.DataFrame, column_config: dict | None=None) -> None:
         'Position Filter', 
         options=list(position_filter_options.keys()),
         format_func=lambda key: position_filter_options[key],
-        width=150
+        width=150,
+        key=f'sb_sit_{key}'
     )
     if position_filter != 'A':
         df = df[df['position'] == position_filter]    

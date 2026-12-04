@@ -69,11 +69,15 @@ class TeamPage(Page):
 class PlayerPage(Page):
     def render(self) -> None:
         df_player_stats = self._display_data.get_player_data()
-        column_config={
-            'name': st.column_config.TextColumn(label='Player', width=200),
-            'position': st.column_config.TextColumn(label='Position', width=100),
-            'g': st.column_config.NumberColumn(label='Actual Goals', width=100),
-            'xg': st.column_config.NumberColumn(label='Expected Goals', width=100),
-            'gvsxg': st.column_config.NumberColumn(label='G-xG', width=100),
-        }
-        components.player_dataframe(df_player_stats, column_config=column_config)
+
+        left_col, right_col = st.columns([1, 1], gap='large')
+
+        with left_col:
+            column_config={
+                'name': st.column_config.TextColumn(label='Player', width=200),
+                'position': st.column_config.TextColumn(label='Position', width=100),
+                'g': st.column_config.NumberColumn(label='Actual Goals', width=100),
+                'xg': st.column_config.NumberColumn(label='Expected Goals', width=100),
+                'gvsxg': st.column_config.NumberColumn(label='G-xG', width=100),
+            }
+            components.player_dataframe(df_player_stats, column_config=column_config)

@@ -45,8 +45,11 @@ class DisplayData:
         query = f"""
             SELECT 
                 first_name || " " || last_name AS name, position,
-                g, xg, g-xg AS gvsxg
+                g, xg, g-xg AS diff,
+                esg, esxg, esg-esxg AS esdiff,
+                ppg, ppxg, ppg-ppxg AS ppdiff,
+                shg, shxg, shg-shxg AS shdiff
             FROM {Tables.PLAYER_STAT}
-            ORDER BY gvsxg DESC
+            ORDER BY diff DESC
         """
         return _self._df_store.load_data(query)

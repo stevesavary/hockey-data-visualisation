@@ -13,7 +13,7 @@ def team_dataframe(df: pd.DataFrame, column_config: dict | None=None) -> None:
     }
 
     st.dataframe(
-       df.style.format(format_dict),  # type: ignore
+        df.style.format(format_dict),  # type: ignore
         height='content',
         hide_index=True,
         column_config=column_config
@@ -26,7 +26,23 @@ def player_dataframe(df: pd.DataFrame, column_config: dict | None=None) -> None:
         for col in df.select_dtypes(include='float').columns
     }
 
-    filter_options = {
+    situation_fields = {
+        'Total': ['g', 'xg', 'diff'],
+        'Even Strength': ['esg', 'esxg', 'esdiff'],
+        'Power Play': ['ppg', 'ppxg', 'ppdiff'],
+        'Short Handed': ['shg', 'shxg', 'shdiff']
+    }
+    situation = st.segmented_control(
+        'Situation Selection',
+        options=list(situation_fields.keys()),
+        default='Total',
+        label_visibility='collapsed'
+    )
+    df = df[['name', 'position'] + situation_fields[situation]].rename( # type: ignore
+        columns=dict(zip(situation_fields[situation], situation_fields['Total'])) # type: ignore
+    ) 
+
+    position_filter_options = {
         'A': 'All',
         'F': 'Forwards',
         'D': 'Defensemen',
@@ -34,15 +50,15 @@ def player_dataframe(df: pd.DataFrame, column_config: dict | None=None) -> None:
     }
     position_filter = st.selectbox(
         'Position Filter', 
-        options=list(filter_options.keys()),
-        format_func=lambda key: filter_options[key],
+        options=list(position_filter_options.keys()),
+        format_func=lambda key: position_filter_options[key],
         width=150
     )
     if position_filter != 'A':
         df = df[df['position'] == position_filter]    
 
     st.dataframe(
-       df.style.format(format_dict),  # type: ignore
+        df.style.format(format_dict),  # type: ignore
         height=600,
         width=600,
         hide_index=True,

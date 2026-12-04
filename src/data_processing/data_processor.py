@@ -54,8 +54,14 @@ class DataProcessor:
                 player.first_name, 
                 player.last_name, 
                 player.position,
-                COUNT(CASE WHEN type='GOAL' THEN 1 END) AS g,
-                SUM(xG) AS xg
+                COUNT(CASE WHEN shot.type='GOAL' THEN 1 END) AS g,
+                COUNT(CASE WHEN shot.type='GOAL' AND shot.sit='EQ' THEN 1 END) AS esg,
+                COUNT(CASE WHEN shot.type='GOAL' AND shot.sit='PP' THEN 1 END) AS ppg,
+                COUNT(CASE WHEN shot.type='GOAL' AND shot.sit='PK' THEN 1 END) AS shg,
+                SUM(xG) AS xg,
+                SUM(CASE WHEN shot.sit='EQ' THEN xG END) AS esxg,
+                SUM(CASE WHEN shot.sit='PP' THEN xG END) AS ppxg,
+                SUM(CASE WHEN shot.sit='PK' THEN xG END) AS shxg
             FROM player INNER JOIN shot ON player.player_id=shot.player_id 
             GROUP BY player.player_id
         """,
@@ -68,9 +74,9 @@ class DataProcessor:
                 SUM(xgf) AS xgf,
                 SUM(xga) AS xga
             FROM (
-            SELECT home_team_id AS team_id, home_xg AS xgf, away_xg AS xga, home_xg > away_xg AS w, away_xg > home_xg AS l FROM game_xg
-            UNION ALL
-            SELECT away_team_id AS team_id, away_xg AS xgf, home_xg AS xga, away_xg > home_xg AS w, home_xg > away_xg AS l FROM game_xg
+                SELECT home_team_id AS team_id, home_xg AS xgf, away_xg AS xga, home_xg > away_xg AS w, away_xg > home_xg AS l FROM game_xg
+                UNION ALL
+                SELECT away_team_id AS team_id, away_xg AS xgf, home_xg AS xga, away_xg > home_xg AS w, home_xg > away_xg AS l FROM game_xg
             ) games
             INNER JOIN team on team.team_id = games.team_id
             GROUP BY team.team_id

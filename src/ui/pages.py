@@ -21,10 +21,16 @@ class TeamPage(Page):
     def render(self):
         df_team_data = self._display_data.get_team_data()
 
-        st.write('Expected Goals For vs Against')
-        df_plot_data = df_team_data[['xgf', 'xga', 'short_name']]
-        df_plot_data.rename(columns={'xgf': 'x', 'xga': 'y', 'short_name': 'img'}, inplace=True)
-        components.scatterplot(df_plot_data.to_dict(orient='records'), x_label='Expected Goals For', y_label='Expected Goals Against')
+        left_pad, main_col, right_pad = st.columns([1, 4, 1])
+
+        with main_col:
+            st.markdown('<h5 style="text-align: center;">Expected Goals For vs Against</h5>', unsafe_allow_html=True)
+            df_plot_data = df_team_data[['gp', 'xgf', 'xga', 'short_name']]
+            df_plot_data['xgf'] = df_plot_data['xgf'] / df_plot_data['gp']
+            df_plot_data['xga'] = df_plot_data['xga'] / df_plot_data['gp']
+            df_plot_data.drop('gp', axis=1)
+            df_plot_data.rename(columns={'xgf': 'x', 'xga': 'y', 'short_name': 'img'}, inplace=True)
+            components.scatterplot(df_plot_data.to_dict(orient='records'), x_label='xG For per game', y_label='xG Against per game')
 
         left_col, right_col = st.columns([1, 1], gap='large')
 
@@ -42,9 +48,9 @@ class TeamPage(Page):
                 'xdiff': 'xGD',
                 'diffvsx': 'GD-xGD',
             }
-            st.write('Teams Statistics')
+            st.markdown('<h6>Teams Statistics</h6>', unsafe_allow_html=True)
             components.dataframe(df_team_data.drop(columns=['short_name']), column_config=column_config)
-            st.text('GF - Goals For\txGF - Expected Goals For\tGA - Goals Against\txGA - Expected Goals Against\nGD - Goal Difference\txGF - Expected Goal Difference')
+            st.text('GF: Goals For\txGF: Expected Goals For\tGA: Goals Against\txGA: Expected Goals Against\nGD: Goal Difference\txGF: Expected Goal Difference')
 
         with right_col:
             column_config={
@@ -56,7 +62,7 @@ class TeamPage(Page):
                 'xga': 'Goals Against',
                 'diff': 'Goal Diff',
             }
-            st.write('Expected Standings')
+            st.markdown('<h6>Expected Standings</h6>', unsafe_allow_html=True)
             components.dataframe(self._display_data.get_xg_standing(), column_config=column_config)
 
 

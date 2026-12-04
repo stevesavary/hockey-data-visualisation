@@ -30,7 +30,7 @@ def scatterplot(plot_data: list[dict], x_label: str='', y_label: str=''):
 
     for point in plot_data:
         img = mpimg.imread(f'img/{point["img"]}.png')
-        image_box = OffsetImage(img, zoom=0.3)
+        image_box = OffsetImage(img, zoom=0.4)
 
         annotation = AnnotationBbox(
             image_box,
@@ -41,8 +41,8 @@ def scatterplot(plot_data: list[dict], x_label: str='', y_label: str=''):
 
     ax.set_facecolor('#F1DDC6')
     ax.grid(True, linestyle='--', linewidth=0.5, alpha=0.7)
-    ax.set_xlim(math.floor(min_x*0.95), math.ceil(max_x*1.05))
-    ax.set_ylim(math.ceil(max_y*1.05), math.floor(min_y*0.95))
+    ax.set_xlim(math.floor(min_x*4)/4, math.ceil(max_x*4)/4)
+    ax.set_ylim(math.ceil(max_y*4)/4, math.floor(min_y*4)/4)
     ax.set_xlabel(x_label, fontsize=8)
     ax.set_ylabel(y_label, fontsize=8)
     ax.tick_params(labelsize=8)

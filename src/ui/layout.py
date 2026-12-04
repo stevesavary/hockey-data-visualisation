@@ -21,9 +21,9 @@ class UI:
 
         # Do not use a dictionary to match page names to class as it would instantiate every page every time the code is executed
         match selected_page:
-            case 'Team':
+            case 'Team Stats':
                 page = pages.TeamPage(self._display_data)
-            case 'Player':
+            case 'Player Stats':
                 page = pages.PlayerPage(self._display_data)
 
         page.render()
@@ -35,10 +35,11 @@ class Layout:
             f'<h1 style="text-align: center;">National League xG Statistics - {SEASON-1}-{SEASON-2000} Season</h1>', 
             unsafe_allow_html=True
         )
+        st.write('')
 
 
     def render_sidebar(self):
         return st.sidebar.radio(
                 'Navigation',
-                ['Team', 'Player']
+                ['Team Stats', 'Player Stats']
             )

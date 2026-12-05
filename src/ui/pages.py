@@ -73,7 +73,7 @@ class PlayerPage(Page):
         left_pad, main_col, right_pad = st.columns([1, 4, 1])
 
         with main_col:
-            st.markdown('<h5 style="text-align: center;">Actual Goals vs Expected Goals</h5>', unsafe_allow_html=True)
+            st.markdown('<h5 style="text-align: center;">Actual Goals vs Expected Goals for Every Player</h5>', unsafe_allow_html=True)
             components.player_scatterplot(
                 df_player_xg['xg'], 
                 df_player_xg['g'], 

@@ -1,6 +1,7 @@
 from matplotlib.ticker import MaxNLocator
 import streamlit as st
 import pandas as pd
+import numpy as np
 import math
 import matplotlib.pyplot as plt
 from matplotlib.offsetbox import OffsetImage, AnnotationBbox
@@ -86,8 +87,24 @@ def player_scatterplot(x: pd.Series, y: pd.Series, labels: pd.Series, x_label: s
     fig, ax = plt.subplots(figsize=(6, 4))
 
     ax.scatter(x, y, color="blue", alpha=0.6, marker='.')
-    for index, label in enumerate(labels):
-        ax.annotate(label, (x[index], y[index]), fontsize=4, xytext=(0, 2), textcoords='offset points', rotation=45)
+
+    # Add label to points that are either
+    # - Top 5 in actual goals
+    # - Top 5 in expected goals
+    # - Among the 20 players the furthest away from the G=xG line
+    points_to_label = set()
+    deviation = np.abs(np.array(y) - np.array(x))
+    points_to_label.update(np.argsort(deviation)[-20:])
+    points_to_label.update(np.argsort(x)[-5:])
+    points_to_label.update(np.argsort(y)[-5:])
+
+    for index in points_to_label:
+        ax.annotate(
+            labels[index], 
+            (x[index], y[index]), 
+            fontsize=4, xytext=(0, 2), 
+            textcoords='offset points', rotation=45
+        )
 
     ax.plot([0, max(x)], [0, max(x)],
          linestyle='--', linewidth=1, alpha=0.7)

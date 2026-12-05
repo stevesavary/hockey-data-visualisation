@@ -86,10 +86,14 @@ class DataIngestor:
             for shot in game_data['shotsAway']
             if 'shotsAway' in game_data
         ]
-        df_shot = pd.DataFrame(
-            home_shots + away_shots, 
-            columns=['game_id', 'team_id', 'pid', 'sec', 'time', 'type', 'sit', 'posX', 'posY']
-        ).rename(columns={'pid': 'player_id'})
+
+        # The EQ / PP / SH in the sit field is given from the point of view of the home team
+        # => Modify the list of away shots to give the situation from a point of view of the team taking the shot
+        df_shots_home = pd.DataFrame(home_shots)
+        df_shots_away = pd.DataFrame(away_shots)
+        df_shots_away['sit'] = df_shots_away['sit'].replace({'PP': 'PK', 'PK': 'PP'})
+        df_shots = pd.concat([df_shots_home, df_shots_away])
+        df_shot = df_shots[['game_id', 'team_id', 'pid', 'sec', 'time', 'type', 'sit', 'posX', 'posY']].rename(columns={'pid': 'player_id'})
 
         # Extract 'in' and 'out' actions from the actions data to get empty net time to create the is_en variable
         # Format of the actions field:

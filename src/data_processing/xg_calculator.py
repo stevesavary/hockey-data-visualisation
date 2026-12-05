@@ -109,6 +109,7 @@ class XgCalculator:
     Ex: "4724" = 47 minutes 24 seconds = 2844 seconds
     """
     def _get_time_sec(self, time_str: str) -> int:
+        time_str = time_str.zfill(3)
         min, sec = int(time_str[:-2]), int(time_str[-2:])
         return min*60 + sec
 
@@ -135,7 +136,7 @@ class XgCalculator:
         gk_actions = self._df_gk_changes.to_dict(orient='records')
 
         en_times = []
-        for gk_action in gk_actions:    
+        for gk_action in gk_actions:  
             if gk_action['action'] == 'out':
                 time_sec = self._get_time_sec(gk_action['time'])
                 en_time = {

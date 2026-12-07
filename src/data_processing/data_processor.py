@@ -30,7 +30,7 @@ class DataProcessor:
             ) game_away_xg ON game.game_id=game_away_xg.game_id AND game.away_team_id=game_away_xg.team_id
         """,
 
-        Tables.TEAM_STAT: """
+        Tables.TEAM_STATS: """
             SELECT 
                 team.team_id, 
                 team.name, 
@@ -48,7 +48,7 @@ class DataProcessor:
             GROUP BY team.team_id
         """,
 
-        Tables.PLAYER_STAT: """
+        Tables.PLAYER_STATS: """
             SELECT
                 player.player_id,
                 player.first_name, 
@@ -66,7 +66,7 @@ class DataProcessor:
             GROUP BY player.player_id
         """,
 
-        Tables.XG_STANDING: """
+        Tables.XG_STANDINGS: """
             SELECT 
                 name,
                 SUM(w) AS w,
@@ -80,6 +80,62 @@ class DataProcessor:
             ) games
             INNER JOIN team on team.team_id = games.team_id
             GROUP BY team.team_id
+        """,
+
+        Tables.SHOTS_BREAKDOWN: """
+            WITH shot_data AS (
+                SELECT
+                    type,
+                    sit,
+                    xG,
+                    CASE
+                        WHEN posYToGoal BETWEEN 16 AND 18.5 THEN 'BL'
+                        WHEN posYToGoal BETWEEN 0 AND 6 AND posXToGoal BETWEEN -2.5 AND 2.5 THEN 'LS'
+                        WHEN posYToGoal BETWEEN 6 AND 10.5 AND posXToGoal BETWEEN -7 AND 7 THEN 'HS'
+                        ELSE 'OTHER'
+                    END AS pos
+                FROM shot
+            )
+            SELECT
+                'total' AS shotType,
+                COUNT(*) AS shots,
+                SUM(CASE WHEN type = 'MISS' THEN 1 ELSE 0 END) AS miss,
+                SUM(CASE WHEN type = 'SOG' THEN 1 ELSE 0 END) AS saves,
+                SUM(CASE WHEN type = 'POST' THEN 1 ELSE 0 END) AS posts,
+                SUM(CASE WHEN type = 'GOAL' THEN 1 ELSE 0 END) AS goals,
+                SUM(xG) AS xg
+            FROM shot_data
+            UNION ALL
+            SELECT
+                CASE
+                    WHEN sit = 'EQ' THEN 'Even Strength'
+                    WHEN sit = 'PP' THEN 'Power Play'
+                    WHEN sit = 'PK' THEN 'Shorthanded'
+                END AS shotType,
+                COUNT(*) AS shots,
+                SUM(CASE WHEN type = 'MISS' THEN 1 ELSE 0 END) AS miss,
+                SUM(CASE WHEN type = 'SOG' THEN 1 ELSE 0 END) AS saves,
+                SUM(CASE WHEN type = 'POST' THEN 1 ELSE 0 END) AS posts,
+                SUM(CASE WHEN type = 'GOAL' THEN 1 ELSE 0 END) AS goals,
+                SUM(xG) AS xg
+            FROM shot_data
+            GROUP BY shotType
+            UNION ALL
+            SELECT
+                CASE
+                    WHEN pos = 'BL' THEN 'Blue Line'
+                    WHEN pos = 'LS' THEN 'Low Slot'
+                    WHEN pos = 'HS' THEN 'High Slot'
+                    ELSE 'Other Locations'
+                END AS shotType,
+                COUNT(*) AS shots,
+                SUM(CASE WHEN type = 'MISS' THEN 1 ELSE 0 END) AS miss,
+                SUM(CASE WHEN type = 'SOG' THEN 1 ELSE 0 END) AS saves,
+                SUM(CASE WHEN type = 'POST' THEN 1 ELSE 0 END) AS posts,
+                SUM(CASE WHEN type = 'GOAL' THEN 1 ELSE 0 END) AS goals,
+                SUM(xG) AS xg
+            FROM shot_data
+            GROUP BY shotType
         """
     }
 

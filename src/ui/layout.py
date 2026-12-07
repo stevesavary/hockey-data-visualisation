@@ -24,9 +24,9 @@ class UI:
             case 'Shots Analysis':
                 page = pages.ShotsAnalysis(self._display_data)
             case 'Team Stats':
-                page = pages.TeamPage(self._display_data)
+                page = pages.TeamStats(self._display_data)
             case 'Player Stats':
-                page = pages.PlayerPage(self._display_data)
+                page = pages.PlayerStats(self._display_data)
 
         page.render()
 

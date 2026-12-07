@@ -26,26 +26,45 @@ class ShotsAnalysis(Page):
         df_shot = self._display_data.get_shot_data()
         df_shot_off_zone = df_shot[df_shot['posY'] <= plot_bound.top]
 
+        situation_filters = {
+            'Total': '',
+            'Even Strength': 'EQ',
+            'Power Play': 'PP',
+            'Short Handed': 'PK'
+        }
+        selected_situation = st.segmented_control(
+            'Situation Selection',
+            options=list(situation_filters.keys()),
+            default='Total',
+            required=True,
+            label_visibility='collapsed'
+        )
+        situation_filter = situation_filters[selected_situation]
+
+        if situation_filter != '':
+            df_shot_off_zone = df_shot_off_zone[df_shot_off_zone['sit'] == situation_filter]
+
         left_col, right_col = st.columns([1, 1], gap='large')
 
         with left_col:
             st.markdown('<h5 style="text-align: center;">Shots Heat Map</h5>', unsafe_allow_html=True)
             components.heat_map(
-                df_shot_off_zone['posX'], 
-                df_shot_off_zone['posY'], 
-                pd.Series(1, index=df_shot_off_zone.index),
-                plot_bound
+                x=df_shot_off_zone['posX'], 
+                y=df_shot_off_zone['posY'], 
+                weights=pd.Series(1, index=df_shot_off_zone.index),
+                plot_bound=plot_bound,
+                show_average=False
             )
 
         with right_col:
-            st.markdown('<h5 style="text-align: center;">Expected Goals Heat Map</h5>', unsafe_allow_html=True)
+            st.markdown('<h5 style="text-align: center;">Expected Goals per Shot Heat Map</h5>', unsafe_allow_html=True)
             components.heat_map(
-                df_shot_off_zone['posX'], 
-                df_shot_off_zone['posY'], 
-                df_shot_off_zone['xg'],
-                plot_bound
+                x=df_shot_off_zone['posX'], 
+                y=df_shot_off_zone['posY'], 
+                weights=df_shot_off_zone['xg'],
+                plot_bound=plot_bound,
+                show_average=True
             )
-
 
 class TeamPage(Page):
     def render(self) -> None:
@@ -151,4 +170,4 @@ class PlayerPage(Page):
                 'shpct': st.column_config.NumberColumn(label='SH xG %', width=70),
             }
             df_display = df_player_xg[['name', 'position', 'xg', 'espct', 'pppct', 'shpct']]
-            components.player_dataframe(df_display, 'xgpct', column_config=column_config)           
+            components.player_dataframe(df_display, 'xgpct', column_config=column_config)

@@ -17,7 +17,7 @@ class DisplayData:
     def get_shot_data(_self) -> pd.DataFrame:
         query = f"""
             SELECT
-                posX, posY, xg
+                posX, posY, sit, xg
             FROM shot
             WHERE type != "BLOCK"
         """

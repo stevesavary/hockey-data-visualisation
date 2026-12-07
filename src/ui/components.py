@@ -127,7 +127,7 @@ def player_scatterplot(x: pd.Series, y: pd.Series, labels: pd.Series, x_label: s
     st.pyplot(fig)
 
 
-def heat_map(x: pd.Series, y: pd.Series, weights: pd.Series, plot_bound: PlotBounds) -> None:
+def heat_map(x: pd.Series, y: pd.Series, weights: pd.Series, plot_bound: PlotBounds, show_average: bool=False) -> None:
     x_size = (plot_bound.right - plot_bound.left) / 5
     y_size = (plot_bound.top - plot_bound.bottom) / 5
     fig, ax = plt.subplots(figsize=(x_size, y_size))
@@ -147,7 +147,8 @@ def heat_map(x: pd.Series, y: pd.Series, weights: pd.Series, plot_bound: PlotBou
         N=256
     )
     background = plt.imread(f'img/rink.png')
-    density, _, _ = np.histogram2d(
+
+    density, x_edges, y_edges = np.histogram2d(
         x, y,
         bins=48,
         range=[
@@ -156,6 +157,18 @@ def heat_map(x: pd.Series, y: pd.Series, weights: pd.Series, plot_bound: PlotBou
         ],
         weights=weights
     )
+    if show_average:
+        count, _, _ = np.histogram2d(
+            x, y,
+            bins=[x_edges, y_edges]
+        )
+        density = np.divide(
+            density,
+            count,
+            out=np.zeros_like(density),
+            where=count > 0
+        )
+
     ax.imshow(
         background,
         origin='upper',

@@ -39,15 +39,17 @@ class XgCalculator:
         self._df_shot_data = self._df_shot_data[self._df_shot_data['type'] != 'BLOCK'].copy().reset_index(drop=True)
         self._df_shot_data = self._df_shot_data.drop_duplicates(subset=['game_id', 'team_id', 'player_id', 'sec', 'time', 'posX', 'posY', 'type'])
 
+        # Add position relative to goal
+        self._df_shot_data['posXToGoal'] = self._df_shot_data['posX'] - POSX_GOAL
+        self._df_shot_data['posYToGoal'] = self._df_shot_data['posY'] - POSY_GOAL
+
 
     def _preprocess_data(self) -> pd.DataFrame:
         df_shot_data_for_model = self._df_shot_data.copy()
 
         # Calculate shot position
-        df_shot_data_for_model['distance'] = np.sqrt((df_shot_data_for_model['posX'] - POSX_GOAL)**2 + (df_shot_data_for_model['posY'] - POSY_GOAL)**2)
-        df_shot_data_for_model['angle'] = np.arctan(np.abs((df_shot_data_for_model['posX'] - POSX_GOAL)/(df_shot_data_for_model['posY'] - POSY_GOAL)))
-        df_shot_data_for_model['posXToGoal'] = df_shot_data_for_model['posX'] - POSX_GOAL
-        df_shot_data_for_model['posYToGoal'] = df_shot_data_for_model['posY'] - POSY_GOAL
+        df_shot_data_for_model['distance'] = np.sqrt(df_shot_data_for_model['posXToGoal']**2 + df_shot_data_for_model['posYToGoal']**2)
+        df_shot_data_for_model['angle'] = np.arctan(np.abs(df_shot_data_for_model['posXToGoal'] / df_shot_data_for_model['posYToGoal']))
 
         # Shots from behind the net should have an angle between pi/2 and pi
         df_shot_data_for_model.loc[df_shot_data_for_model['posYToGoal'] < 0, 'angle'] = math.pi - df_shot_data_for_model['angle']

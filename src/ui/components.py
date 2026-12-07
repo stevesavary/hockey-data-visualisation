@@ -17,7 +17,7 @@ class PlotBounds:
     top: float
 
 
-def team_dataframe(df: pd.DataFrame, column_config: dict | None=None) -> None:
+def dataframe(df: pd.DataFrame, column_config: dict | None=None) -> None:
     format_dict = {
         col: '{:,.2f}'
         for col in df.select_dtypes(include='float').columns
@@ -27,7 +27,7 @@ def team_dataframe(df: pd.DataFrame, column_config: dict | None=None) -> None:
         df.style.format(format_dict),  # type: ignore
         height='content',
         hide_index=True,
-        column_config=column_config
+        column_config=column_config, width=1100
     )    
 
 

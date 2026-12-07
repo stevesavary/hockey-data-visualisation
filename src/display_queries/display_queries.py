@@ -19,7 +19,80 @@ class DisplayData:
             SELECT
                 posX, posY, sit, xg
             FROM shot
-            WHERE type != "BLOCK"
+        """
+        return _self._df_store.load_data(query)
+
+
+    @st.cache_data
+    def get_shot_breakdown(_self) -> pd.DataFrame:
+        query = """
+            WITH shot_data AS (
+                SELECT
+                    type,
+                    sit,
+                    xG,
+                    CASE
+                        WHEN posYToGoal BETWEEN 16 AND 18.5 THEN 'BL'
+                        WHEN posYToGoal BETWEEN 0 AND 6 AND posXToGoal BETWEEN -2.5 AND 2.5 THEN 'LS'
+                        WHEN posYToGoal BETWEEN 6 AND 10.5 AND posXToGoal BETWEEN -7 AND 7 THEN 'HS'
+                        ELSE 'OTHER'
+                    END AS pos
+                FROM shot
+            ),
+            aggregated AS (
+                SELECT
+                    'total' AS shotType,
+                    COUNT(*) AS shots,
+                    SUM(CASE WHEN type = 'MISS' THEN 1 ELSE 0 END) AS miss,
+                    SUM(CASE WHEN type = 'SOG' THEN 1 ELSE 0 END) AS saves,
+                    SUM(CASE WHEN type = 'POST' THEN 1 ELSE 0 END) AS posts,
+                    SUM(CASE WHEN type = 'GOAL' THEN 1 ELSE 0 END) AS goals,
+                    SUM(xG) AS xg
+                FROM shot_data
+                UNION ALL
+                SELECT
+                    CASE
+                        WHEN sit = 'EQ' THEN 'Even Strength'
+                        WHEN sit = 'PP' THEN 'Power Play'
+                        WHEN sit = 'PK' THEN 'Shorthanded'
+                    END AS shotType,
+                    COUNT(*) AS shots,
+                    SUM(CASE WHEN type = 'MISS' THEN 1 ELSE 0 END) AS miss,
+                    SUM(CASE WHEN type = 'SOG' THEN 1 ELSE 0 END) AS saves,
+                    SUM(CASE WHEN type = 'POST' THEN 1 ELSE 0 END) AS posts,
+                    SUM(CASE WHEN type = 'GOAL' THEN 1 ELSE 0 END) AS goals,
+                    SUM(xG) AS xg
+                FROM shot_data
+                GROUP BY shotType
+                UNION ALL
+                SELECT
+                    CASE
+                        WHEN pos = 'BL' THEN 'Blue Line'
+                        WHEN pos = 'LS' THEN 'Low Slot'
+                        WHEN pos = 'HS' THEN 'High Slot'
+                        ELSE 'Other Locations'
+                    END AS shotType,
+                    COUNT(*) AS shots,
+                    SUM(CASE WHEN type = 'MISS' THEN 1 ELSE 0 END) AS miss,
+                    SUM(CASE WHEN type = 'SOG' THEN 1 ELSE 0 END) AS saves,
+                    SUM(CASE WHEN type = 'POST' THEN 1 ELSE 0 END) AS posts,
+                    SUM(CASE WHEN type = 'GOAL' THEN 1 ELSE 0 END) AS goals,
+                    SUM(xG) AS xg
+                FROM shot_data
+                GROUP BY shotType
+            )
+            SELECT
+                shotType,
+                shots,
+                miss,
+                saves,
+                posts,
+                goals,
+                xg,
+                100.0 * goals / NULLIF(shots, 0) AS shooting_pct,
+                100.0 * xg / NULLIF(shots, 0) AS xg_per_100_shot,
+                goals-xg AS goals_above_xg
+                FROM aggregated
         """
         return _self._df_store.load_data(query)
 

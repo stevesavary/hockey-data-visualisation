@@ -112,4 +112,5 @@ class DataProcessor:
         xg_calc = XgCalculator(_self._df_store)
         xg_calc.calculate_xg()
 
+        print('Generating tables')
         _self._create_all_tables()

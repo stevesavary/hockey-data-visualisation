@@ -5,10 +5,14 @@ from .. import components
 
 
 class TeamStats(Page):
+    def get_title(self) -> str:
+        return 'Team Statistics'
+
+
     def render(self) -> None:
         df_team_stats = self._display_data.get_team_data()
 
-        left_pad, main_col, right_pad = st.columns([1, 4, 1])
+        main_col, right_pad = st.columns([4, 2])
 
         with main_col:
             st.markdown('<h5 style="text-align: center;">Expected Goals For vs Against</h5>', unsafe_allow_html=True)

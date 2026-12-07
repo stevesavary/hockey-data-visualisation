@@ -16,7 +16,6 @@ class UI:
     def show(self) -> None:
         layout = Layout()
 
-        layout.render_header()
         selected_page = layout.render_sidebar()
 
         # Do not use a dictionary to match page names to class as it would instantiate every page every time the code is executed
@@ -28,13 +27,14 @@ class UI:
             case 'Player Stats':
                 page = pages.PlayerStats(self._display_data)
 
+        layout.render_header(page.get_title())
         page.render()
 
 
 class Layout:
-    def render_header(self) -> None:
+    def render_header(self, title: str) -> None:
         st.markdown(
-            f'<h1 style="text-align: center;">National League xG Statistics - {SEASON-1}-{SEASON-2000} Season</h1>', 
+            f'<h3>{title}</h3>', 
             unsafe_allow_html=True
         )
         st.write('')

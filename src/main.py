@@ -6,23 +6,35 @@ from data_collection import DataIngestor
 from data_processing import DataProcessor
 from display_queries import DisplayData
 from ui import UI
-from config import DB_PATH
+from config import DB_PATH, SEASON
 
 st.markdown(
-    """
+    f"""
     <style>
     /* Reduce padding at the top and use full width */
-    .block-container {
-        padding-top: 0.8rem !important;
+    .block-container {{
+        padding-top: 4rem !important;
         padding-bottom: 2rem;
         padding-left: 2rem;
         padding-right: 2rem;
         max-width: 100% !important;
-    }
-    [data-testid="stSidebar"] {
+    }}
+    header[data-testid="stHeader"]::before {{
+        content: 'National League xG Statistics - {SEASON-1}-{SEASON-2000} Season';
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        top: 0.5rem;
+        font-size: 2.5rem;
+        font-weight: 600;
+        color: var(--text-color);
+        white-space: nowrap;
+    }}
+    /* Set the sidebar width */
+    [data-testid="stSidebar"] {{
         min-width: 180px;
         max-width: 180px;
-    }
+    }}
     </style>
     """,
     unsafe_allow_html=True

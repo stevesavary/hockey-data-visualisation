@@ -6,6 +6,10 @@ from .. import components
 
 
 class ShotsAnalysis(Page):
+    def get_title(self) -> str:
+        return 'Shots Analysis'
+
+    
     def render(self) -> None:
         plot_bound = components.PlotBounds(
             left=0, right=30, bottom=0, top=24

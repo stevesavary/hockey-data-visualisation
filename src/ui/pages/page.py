@@ -10,5 +10,9 @@ class Page(ABC):
         self._display_data = display_data
 
     @abstractmethod
+    def get_title(self) -> str:
+        pass
+
+    @abstractmethod
     def render(self) -> None:
         pass

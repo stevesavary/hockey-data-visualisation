@@ -1,6 +1,7 @@
 from typing import TYPE_CHECKING
 from abc import ABC, abstractmethod
 import streamlit as st
+import pandas as pd
 
 from . import components
 
@@ -15,6 +16,35 @@ class Page(ABC):
     @abstractmethod
     def render(self) -> None:
         pass
+
+
+class ShotsAnalysis(Page):
+    def render(self) -> None:
+        plot_bound = components.PlotBounds(
+            left=0, right=30, bottom=0, top=24
+        )
+        df_shot = self._display_data.get_shot_data()
+        df_shot_off_zone = df_shot[df_shot['posY'] <= plot_bound.top]
+
+        left_col, right_col = st.columns([1, 1], gap='large')
+
+        with left_col:
+            st.markdown('<h5 style="text-align: center;">Shots Heat Map</h5>', unsafe_allow_html=True)
+            components.heat_map(
+                df_shot_off_zone['posX'], 
+                df_shot_off_zone['posY'], 
+                pd.Series(1, index=df_shot_off_zone.index),
+                plot_bound
+            )
+
+        with right_col:
+            st.markdown('<h5 style="text-align: center;">Expected Goals Heat Map</h5>', unsafe_allow_html=True)
+            components.heat_map(
+                df_shot_off_zone['posX'], 
+                df_shot_off_zone['posY'], 
+                df_shot_off_zone['xg'],
+                plot_bound
+            )
 
 
 class TeamPage(Page):

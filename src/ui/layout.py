@@ -21,6 +21,8 @@ class UI:
 
         # Do not use a dictionary to match page names to class as it would instantiate every page every time the code is executed
         match selected_page:
+            case 'Shots Analysis':
+                page = pages.ShotsAnalysis(self._display_data)
             case 'Team Stats':
                 page = pages.TeamPage(self._display_data)
             case 'Player Stats':
@@ -41,5 +43,5 @@ class Layout:
     def render_sidebar(self) -> str:
         return st.sidebar.radio(
                 'Navigation',
-                ['Team Stats', 'Player Stats']
+                ['Shots Analysis', 'Team Stats', 'Player Stats']
             )

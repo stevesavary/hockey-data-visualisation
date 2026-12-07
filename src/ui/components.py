@@ -1,11 +1,20 @@
-from matplotlib.ticker import MaxNLocator
 import streamlit as st
 import pandas as pd
 import numpy as np
+from dataclasses import dataclass
 import math
 import matplotlib.pyplot as plt
 from matplotlib.offsetbox import OffsetImage, AnnotationBbox
-import matplotlib.image as mpimg
+from matplotlib.colors import LinearSegmentedColormap
+from matplotlib.ticker import MaxNLocator
+
+
+@dataclass
+class PlotBounds:
+    left: float
+    right: float
+    bottom: float
+    top: float
 
 
 def team_dataframe(df: pd.DataFrame, column_config: dict | None=None) -> None:
@@ -62,7 +71,7 @@ def team_scatterplot(plot_data: list[dict], x_label: str='', y_label: str='') ->
     fig, ax = plt.subplots(figsize=(6, 4))
 
     for point in plot_data:
-        img = mpimg.imread(f'img/{point["img"]}.png')
+        img = plt.imread(f'img/{point["img"]}.png')
         image_box = OffsetImage(img, zoom=0.4)
 
         annotation = AnnotationBbox(
@@ -115,4 +124,60 @@ def player_scatterplot(x: pd.Series, y: pd.Series, labels: pd.Series, x_label: s
     ax.set_xlabel(x_label)
     ax.set_ylabel(y_label)
 
+    st.pyplot(fig)
+
+
+def heat_map(x: pd.Series, y: pd.Series, weights: pd.Series, plot_bound: PlotBounds) -> None:
+    x_size = (plot_bound.right - plot_bound.left) / 5
+    y_size = (plot_bound.top - plot_bound.bottom) / 5
+    fig, ax = plt.subplots(figsize=(x_size, y_size))
+
+    colors = [
+        (1, 1, 1, 0),  # Transparent
+        (0, 0.65, 0.2, 1),  # Green
+        (1, 1, 0, 1),  # Yellow
+        (1, 0.5, 0, 1),  # Orange
+        (1, 0.5, 0, 1),  # Orange
+        (1, 0, 0, 1),   # Red
+        (1, 0, 0, 1),   # Red
+    ]
+    cmap = LinearSegmentedColormap.from_list(
+        'transparent_green_yellow_red',
+        colors,
+        N=256
+    )
+    background = plt.imread(f'img/rink.png')
+    density, _, _ = np.histogram2d(
+        x, y,
+        bins=48,
+        range=[
+            [plot_bound.left, plot_bound.right], 
+            [plot_bound.bottom, plot_bound.top]
+        ],
+        weights=weights
+    )
+    ax.imshow(
+        background,
+        origin='upper',
+        extent=(
+            plot_bound.left, plot_bound.right, 
+            plot_bound.bottom, plot_bound.top,
+        ),
+        aspect='auto'
+    )
+    ax.imshow(
+        density.T,
+        origin='lower',
+        extent=(
+            plot_bound.left, plot_bound.right, 
+            plot_bound.bottom, plot_bound.top,
+        ),
+        cmap=cmap,
+        interpolation='bicubic',
+        alpha=0.8,
+        aspect='auto'
+    )
+    ax.set_xticks([])
+    ax.set_yticks([])
+   
     st.pyplot(fig)

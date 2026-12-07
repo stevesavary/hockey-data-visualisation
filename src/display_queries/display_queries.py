@@ -14,6 +14,17 @@ class DisplayData:
 
 
     @st.cache_data
+    def get_shot_data(_self) -> pd.DataFrame:
+        query = f"""
+            SELECT
+                posX, posY, xg
+            FROM shot
+            WHERE type != "BLOCK"
+        """
+        return _self._df_store.load_data(query)
+
+
+    @st.cache_data
     def get_team_data(_self) -> pd.DataFrame:
         query = f"""
             SELECT 

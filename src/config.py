@@ -13,7 +13,8 @@ class Tables:
     PLAYER_STATS: Final[str] = 'player_stat'
     GAME_XG: Final[str] = 'game_xg'
     XG_STANDINGS: Final[str] = 'xg_standing'
-    SHOTS_BREAKDOWN: Final[str] = 'shots_breakdown' 
+    SHOTS_BREAKDOWN: Final[str] = 'shots_breakdown'
+    POWERPLAY_XG: Final[str] = 'powerplay_xg'
 
 TEAMS_API_URL: Final[str] = 'https://www.nationalleague.ch/api/teams'
 PLAYERS_API_URL: Final[str] = 'https://www.nationalleague.ch/api/player'

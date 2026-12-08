@@ -136,6 +136,80 @@ class DataProcessor:
                 SUM(xG) AS xg
             FROM shot_data
             GROUP BY shotType
+        """,
+
+        Tables.POWERPLAY_XG: """
+            WITH team_game_stats AS (
+                SELECT
+                    game.game_id,
+                    game.home_team_id AS team_id,
+                    game.away_team_id AS opponent_id,
+                    game.home_pp_time AS pp_time_for,
+                    game.away_pp_time AS pp_time_against,
+                    COALESCE(SUM(
+                        CASE
+                            WHEN shot.team_id = game.home_team_id
+                            THEN shot.xg ELSE 0
+                        END
+                    ), 0) AS pp_xg_for,
+                    COALESCE(SUM(
+                        CASE
+                            WHEN shot.team_id = game.away_team_id
+                            THEN shot.xg ELSE 0
+                        END
+                    ), 0) AS pp_xg_against
+                FROM game
+                LEFT JOIN shot
+                    ON game.game_id = shot.game_id
+                    AND shot.sit = 'PP'
+                GROUP BY
+                    game.game_id,
+                    game.home_team_id,
+                    game.away_team_id,
+                    game.home_pp_time,
+                    game.away_pp_time
+
+                UNION ALL
+
+                SELECT
+                    game.game_id,
+                    game.away_team_id AS team_id,
+                    game.home_team_id AS opponent_id,
+                    game.away_pp_time AS pp_time_for,
+                    game.home_pp_time AS pp_time_against,
+                    COALESCE(SUM(
+                        CASE
+                            WHEN shot.team_id = game.away_team_id
+                            THEN shot.xg ELSE 0
+                        END
+                    ), 0) AS pp_xg_for,
+                    COALESCE(SUM(
+                        CASE
+                            WHEN shot.team_id = game.home_team_id
+                            THEN shot.xg ELSE 0
+                        END
+                    ), 0) AS pp_xg_against
+                FROM game
+                LEFT JOIN shot
+                    ON game.game_id = shot.game_id
+                    AND shot.sit = 'PP'
+                GROUP BY
+                    game.game_id,
+                    game.away_team_id,
+                    game.home_team_id,
+                    game.away_pp_time,
+                    game.home_pp_time
+            )
+            SELECT
+                team.team_id,
+                team.name,
+                SUM(pp_xg_for) AS pp_xg_for,
+                SUM(pp_xg_against) AS pp_xg_against,
+                SUM(pp_time_for) AS pp_time_for,
+                SUM(pp_time_against) AS pp_time_against
+            FROM team_game_stats
+            INNER JOIN team ON team.team_id=team_game_stats.team_id
+            GROUP BY team_game_stats.team_id
         """
     }
 
@@ -168,5 +242,4 @@ class DataProcessor:
         xg_calc = XgCalculator(_self._df_store)
         xg_calc.calculate_xg()
 
-        print('Generating tables')
         _self._create_all_tables()

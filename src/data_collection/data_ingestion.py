@@ -67,7 +67,9 @@ class DataIngestor:
                 'away_team_id': game_data['overview']['awayTeamId'],
                 'home_score': game_data['overview']['homeTeamResult'], 
                 'away_score': game_data['overview']['awayTeamResult'],
-                'is_overtime': game_data['overview']['isOvertime']
+                'is_overtime': game_data['overview']['isOvertime'],
+                'home_pp_time': game_data['teamStatsHome']['ppt'],
+                'away_pp_time': game_data['teamStatsAway']['ppt'],
             }
             for game_data in all_game_data
             if 'shotsHome' in game_data and 'shotsAway' in game_data and len(game_data['shotsHome']) > 1 and len(game_data['shotsAway']) > 1

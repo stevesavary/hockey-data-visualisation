@@ -64,7 +64,7 @@ class DisplayData:
                 w + l AS gp, w, l,
                 xgf, xga, xgf-xga AS diff
             FROM {Tables.XG_STANDINGS}
-            ORDER BY w DESC, diff DESC
+            ORDER BY w DESC, gp, diff DESC
         """
         return _self._df_store.load_data(query)
 
@@ -78,10 +78,24 @@ class DisplayData:
                 esg, esxg, esg-esxg AS esdiff,
                 ppg, ppxg, ppg-ppxg AS ppdiff,
                 shg, shxg, shg-shxg AS shdiff,
-                100*esxg / NULLIF(xg, 0) AS espct,
-                100*ppxg / NULLIF(xg, 0) AS pppct,
-                100*shxg / NULLIF(xg, 0) AS shpct
+                COALESCE(100*esxg / NULLIF(xg, 0), 0) AS espct,
+                COALESCE(100*ppxg / NULLIF(xg, 0), 0) AS pppct,
+                COALESCE(100*shxg / NULLIF(xg, 0), 0) AS shpct
             FROM {Tables.PLAYER_STATS}
             ORDER BY diff DESC
+        """
+        return _self._df_store.load_data(query)
+
+
+    @st.cache_data
+    def get_power_play_data(_self) -> pd.DataFrame:
+        query = f"""
+            SELECT
+                name,
+                pp_xg_for, pp_xg_against,
+                pp_time_for, pp_time_against,
+                pp_time_for / pp_xg_for AS time_per_xg_for,
+                pp_time_against / pp_xg_against AS time_per_xg_against
+            FROM {Tables.POWERPLAY_XG}
         """
         return _self._df_store.load_data(query)

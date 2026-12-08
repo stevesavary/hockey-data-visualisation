@@ -27,6 +27,8 @@ class PlayerStats(Page):
         left_col, right_col = st.columns([1, 1], gap='large')
 
         with left_col:
+            st.markdown('<h6>Actual Goals vs Expected Goals</h6>', unsafe_allow_html=True)
+
             situation_fields = {
                 'Total': ['g', 'xg', 'diff'],
                 'Even Strength': ['esg', 'esxg', 'esdiff'],
@@ -40,6 +42,7 @@ class PlayerStats(Page):
                 required=True,
                 label_visibility='collapsed'
             )
+            
             df_display = df_player_xg[['name', 'position'] + situation_fields[situation]]
             column_config={
                 'name': st.column_config.TextColumn(label='Player', width=200),
@@ -51,9 +54,11 @@ class PlayerStats(Page):
             components.player_dataframe(df_display, 'xgtot', column_config=column_config)
 
         with right_col:
+            st.markdown('<h6>Expected Goals by Situation Breakdown</h6>', unsafe_allow_html=True)
             st.write('')
             st.write('')
             st.write('')
+
             column_config={
                 'name': st.column_config.TextColumn(label='Player', width=200),
                 'position': st.column_config.TextColumn(label='Position', width=90),

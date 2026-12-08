@@ -57,18 +57,21 @@ class ShotsAnalysis(Page):
                 show_average=True
             )
 
-        df_shot_breakdown = self._display_data.get_shot_breakdown()
-        column_config={
-            'shotType': st.column_config.TextColumn(label='Breakdown', width=150),
-            'shots': st.column_config.NumberColumn(label='Shots', width=100),
-            'miss': st.column_config.NumberColumn(label='Missed the Net', width=100),
-            'saves': st.column_config.NumberColumn(label='Saved', width=100),
-            'posts': st.column_config.NumberColumn(label='Hit the Posts', width=100),
-            'goals': st.column_config.NumberColumn(label='Goals Scored', width=100),
-            'xg': st.column_config.NumberColumn(label='Expected Goals', width=100),
-            'shooting_pct': st.column_config.NumberColumn(label='Shooting %', width=100),
-            'xg_per_100_shot': st.column_config.NumberColumn(label='xG / 100 Shots', width=100),
-            'goals_above_xg': st.column_config.NumberColumn(label='G above xG', width=100),
-        }
-        st.markdown('<h5 style="text-align: center;">Shots Breakdown</h5>', unsafe_allow_html=True)
-        components.dataframe(df_shot_breakdown, column_config=column_config)
+        left_col, right_col = st.columns([4, 2])
+
+        with left_col:
+            df_shot_breakdown = self._display_data.get_shot_breakdown()
+            column_config={
+                'shotType': st.column_config.TextColumn(label='Breakdown', width=150),
+                'shots': st.column_config.NumberColumn(label='Shots', width=100),
+                'miss': st.column_config.NumberColumn(label='Missed the Net', width=100),
+                'saves': st.column_config.NumberColumn(label='Saved', width=100),
+                'posts': st.column_config.NumberColumn(label='Hit the Posts', width=100),
+                'goals': st.column_config.NumberColumn(label='Goals Scored', width=100),
+                'xg': st.column_config.NumberColumn(label='Expected Goals', width=100),
+                'shooting_pct': st.column_config.NumberColumn(label='Shooting %', width=100),
+                'xg_per_100_shot': st.column_config.NumberColumn(label='xG / 100 Shots', width=100),
+                'goals_above_xg': st.column_config.NumberColumn(label='G above xG', width=100),
+            }
+            st.markdown('<h5 style="text-align: center;">Shots Breakdown</h5>', unsafe_allow_html=True)
+            components.dataframe(df_shot_breakdown, column_config=column_config)

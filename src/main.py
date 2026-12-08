@@ -24,7 +24,7 @@ st.markdown(
         position: absolute;
         left: 50%;
         transform: translateX(-50%);
-        top: 0.5rem;
+        top: 0rem;
         font-size: 2.5rem;
         font-weight: 600;
         color: var(--text-color);

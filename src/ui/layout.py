@@ -24,6 +24,8 @@ class UI:
                 page = pages.ShotsAnalysis(self._display_data)
             case 'Team Stats':
                 page = pages.TeamStats(self._display_data)
+            case 'Special Teams':
+                page = pages.SpecialTeams(self._display_data)
             case 'Player Stats':
                 page = pages.PlayerStats(self._display_data)
 
@@ -43,5 +45,5 @@ class Layout:
     def render_sidebar(self) -> str:
         return st.sidebar.radio(
                 'Navigation',
-                ['Shots Analysis', 'Team Stats', 'Player Stats']
+                ['Shots Analysis', 'Team Stats', 'Special Teams', 'Player Stats']
             )

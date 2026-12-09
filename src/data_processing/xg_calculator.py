@@ -212,4 +212,4 @@ class XgCalculator:
         self._df_shot_data['xg'] = self._df_shot_data['_row_id'].map(predictions)
 
         self._df_shot_data.drop(columns='_row_id', inplace=True)
-        self._df_store.save_data(self._df_shot_data, Tables.RAW_SHOT)
+        self._df_store.save_data(self._df_shot_data, Tables.PROCESSED_SHOT)

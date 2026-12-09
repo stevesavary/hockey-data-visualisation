@@ -27,10 +27,10 @@ class DataProcessor:
                 away_xg
             FROM {Tables.RAW_GAME}
             INNER JOIN (
-                SELECT game_id, team_id, SUM(xg) AS home_xg FROM {Tables.RAW_SHOT} GROUP BY {Tables.RAW_SHOT}.game_id, {Tables.RAW_SHOT}.team_id
+                SELECT game_id, team_id, SUM(xg) AS home_xg FROM {Tables.PROCESSED_SHOT} GROUP BY {Tables.PROCESSED_SHOT}.game_id, {Tables.PROCESSED_SHOT}.team_id
             ) game_home_xg ON {Tables.RAW_GAME}.game_id=game_home_xg.game_id AND {Tables.RAW_GAME}.home_team_id=game_home_xg.team_id
             INNER JOIN (
-                SELECT game_id, team_id, SUM(xg) AS away_xg FROM {Tables.RAW_SHOT} GROUP BY {Tables.RAW_SHOT}.game_id, {Tables.RAW_SHOT}.team_id
+                SELECT game_id, team_id, SUM(xg) AS away_xg FROM {Tables.PROCESSED_SHOT} GROUP BY {Tables.PROCESSED_SHOT}.game_id, {Tables.PROCESSED_SHOT}.team_id
             ) game_away_xg ON {Tables.RAW_GAME}.game_id=game_away_xg.game_id AND {Tables.RAW_GAME}.away_team_id=game_away_xg.team_id
         """,
 
@@ -58,15 +58,15 @@ class DataProcessor:
                 {Tables.RAW_PLAYER}.first_name, 
                 {Tables.RAW_PLAYER}.last_name, 
                 {Tables.RAW_PLAYER}.position,
-                COUNT(CASE WHEN {Tables.RAW_SHOT}.type='GOAL' THEN 1 END) AS g,
-                COUNT(CASE WHEN {Tables.RAW_SHOT}.type='GOAL' AND {Tables.RAW_SHOT}.sit='EQ' THEN 1 END) AS esg,
-                COUNT(CASE WHEN {Tables.RAW_SHOT}.type='GOAL' AND {Tables.RAW_SHOT}.sit='PP' THEN 1 END) AS ppg,
-                COUNT(CASE WHEN {Tables.RAW_SHOT}.type='GOAL' AND {Tables.RAW_SHOT}.sit='PK' THEN 1 END) AS shg,
+                COUNT(CASE WHEN {Tables.PROCESSED_SHOT}.type='GOAL' THEN 1 END) AS g,
+                COUNT(CASE WHEN {Tables.PROCESSED_SHOT}.type='GOAL' AND {Tables.PROCESSED_SHOT}.sit='EQ' THEN 1 END) AS esg,
+                COUNT(CASE WHEN {Tables.PROCESSED_SHOT}.type='GOAL' AND {Tables.PROCESSED_SHOT}.sit='PP' THEN 1 END) AS ppg,
+                COUNT(CASE WHEN {Tables.PROCESSED_SHOT}.type='GOAL' AND {Tables.PROCESSED_SHOT}.sit='PK' THEN 1 END) AS shg,
                 SUM(xG) AS xg,
-                SUM(CASE WHEN {Tables.RAW_SHOT}.sit='EQ' THEN xG END) AS esxg,
-                SUM(CASE WHEN {Tables.RAW_SHOT}.sit='PP' THEN xG END) AS ppxg,
-                SUM(CASE WHEN {Tables.RAW_SHOT}.sit='PK' THEN xG END) AS shxg
-            FROM {Tables.RAW_PLAYER} INNER JOIN {Tables.RAW_SHOT} ON {Tables.RAW_PLAYER}.player_id={Tables.RAW_SHOT}.player_id 
+                SUM(CASE WHEN {Tables.PROCESSED_SHOT}.sit='EQ' THEN xG END) AS esxg,
+                SUM(CASE WHEN {Tables.PROCESSED_SHOT}.sit='PP' THEN xG END) AS ppxg,
+                SUM(CASE WHEN {Tables.PROCESSED_SHOT}.sit='PK' THEN xG END) AS shxg
+            FROM {Tables.RAW_PLAYER} INNER JOIN {Tables.PROCESSED_SHOT} ON {Tables.RAW_PLAYER}.player_id={Tables.PROCESSED_SHOT}.player_id 
             GROUP BY {Tables.RAW_PLAYER}.player_id
         """,
 
@@ -98,7 +98,7 @@ class DataProcessor:
                         WHEN posYToGoal BETWEEN 6 AND 10.5 AND posXToGoal BETWEEN -7 AND 7 THEN 'HS'
                         ELSE 'OTHER'
                     END AS pos
-                FROM {Tables.RAW_SHOT}
+                FROM {Tables.PROCESSED_SHOT}
             )
             SELECT
                 'total' AS shotType,
@@ -152,20 +152,20 @@ class DataProcessor:
                     {Tables.RAW_GAME}.away_pp_time AS pp_time_against,
                     COALESCE(SUM(
                         CASE
-                            WHEN {Tables.RAW_SHOT}.team_id = {Tables.RAW_GAME}.home_team_id
-                            THEN {Tables.RAW_SHOT}.xg ELSE 0
+                            WHEN {Tables.PROCESSED_SHOT}.team_id = {Tables.RAW_GAME}.home_team_id
+                            THEN {Tables.PROCESSED_SHOT}.xg ELSE 0
                         END
                     ), 0) AS pp_xg_for,
                     COALESCE(SUM(
                         CASE
-                            WHEN {Tables.RAW_SHOT}.team_id = {Tables.RAW_GAME}.away_team_id
-                            THEN {Tables.RAW_SHOT}.xg ELSE 0
+                            WHEN {Tables.PROCESSED_SHOT}.team_id = {Tables.RAW_GAME}.away_team_id
+                            THEN {Tables.PROCESSED_SHOT}.xg ELSE 0
                         END
                     ), 0) AS pp_xg_against
                 FROM {Tables.RAW_GAME}
-                LEFT JOIN {Tables.RAW_SHOT}
-                    ON {Tables.RAW_GAME}.game_id = {Tables.RAW_SHOT}.game_id
-                    AND {Tables.RAW_SHOT}.sit = 'PP'
+                LEFT JOIN {Tables.PROCESSED_SHOT}
+                    ON {Tables.RAW_GAME}.game_id = {Tables.PROCESSED_SHOT}.game_id
+                    AND {Tables.PROCESSED_SHOT}.sit = 'PP'
                 GROUP BY
                     {Tables.RAW_GAME}.game_id,
                     {Tables.RAW_GAME}.home_team_id,
@@ -183,20 +183,20 @@ class DataProcessor:
                     {Tables.RAW_GAME}.home_pp_time AS pp_time_against,
                     COALESCE(SUM(
                         CASE
-                            WHEN {Tables.RAW_SHOT}.team_id = {Tables.RAW_GAME}.away_team_id
-                            THEN {Tables.RAW_SHOT}.xg ELSE 0
+                            WHEN {Tables.PROCESSED_SHOT}.team_id = {Tables.RAW_GAME}.away_team_id
+                            THEN {Tables.PROCESSED_SHOT}.xg ELSE 0
                         END
                     ), 0) AS pp_xg_for,
                     COALESCE(SUM(
                         CASE
-                            WHEN {Tables.RAW_SHOT}.team_id = {Tables.RAW_GAME}.home_team_id
-                            THEN {Tables.RAW_SHOT}.xg ELSE 0
+                            WHEN {Tables.PROCESSED_SHOT}.team_id = {Tables.RAW_GAME}.home_team_id
+                            THEN {Tables.PROCESSED_SHOT}.xg ELSE 0
                         END
                     ), 0) AS pp_xg_against
                 FROM {Tables.RAW_GAME}
-                LEFT JOIN {Tables.RAW_SHOT}
-                    ON {Tables.RAW_GAME}.game_id = {Tables.RAW_SHOT}.game_id
-                    AND {Tables.RAW_SHOT}.sit = 'PP'
+                LEFT JOIN {Tables.PROCESSED_SHOT}
+                    ON {Tables.RAW_GAME}.game_id = {Tables.PROCESSED_SHOT}.game_id
+                    AND {Tables.PROCESSED_SHOT}.sit = 'PP'
                 GROUP BY
                     {Tables.RAW_GAME}.game_id,
                     {Tables.RAW_GAME}.away_team_id,

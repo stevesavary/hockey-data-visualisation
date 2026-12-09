@@ -9,7 +9,11 @@ if TYPE_CHECKING:
     from sqlite3 import Connection
 
 
+"""
+Class that processes the raw data with SQL queries and stores the results in new tables
+"""
 class DataProcessor:
+    # Dictionary that maps every processed table name to the query used to create it
     TABLE_QUERIES = {
         Tables.GAME_XG: """
             SELECT 
@@ -219,16 +223,28 @@ class DataProcessor:
         self._df_store = df_store
 
 
+    """
+    Returns a boolean value that indicates whether the processed data are already present in the database
+    The app will force process the data regardless of the command line if processed data are not available
+    """
     @classmethod
     def processed_data_in_db(cls, df_store: DataFrameStore) -> bool:
         return all(df_store.table_has_data(table_name) for table_name in cls.TABLE_QUERIES)
 
 
+    """
+    Delete the current table holding the data and creates a new one based on the query parameter
+    Given the relative small size of the dataset, this is efficient enough and much simpler than
+    updating the table when the database receives new raw data.
+    """
     def _create_table_from_query(self, conn: Connection, table_name: str, query: str) -> None:
         conn.cursor().execute(f'DROP TABLE IF EXISTS {table_name};')
         conn.cursor().execute(f'CREATE TABLE IF NOT EXISTS {table_name} AS {query};')
 
 
+    """
+    Loop through the TABLE_QUERIES dictionary to create all the tables one by one
+    """
     def _create_all_tables(self, ):
         with self._connection_manager.get_connection() as conn:
             for table_name, query in self.TABLE_QUERIES.items():
@@ -236,6 +252,9 @@ class DataProcessor:
                 self._create_table_from_query(conn, table_name, query)
 
 
+    """
+    Calculate the expected goal value of every shot and then creates all the processed data tables
+    """
     @st.cache_data
     def generate_tables(_self):
         print('Calculating expected goals')

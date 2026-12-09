@@ -8,6 +8,9 @@ if TYPE_CHECKING:
     from display_queries import DisplayData
 
 
+"""
+Main class of the UI. It displays the main layout and handles page selection
+"""
 class UI:
     def __init__(self, display_data: DisplayData) -> None:
         self._display_data = display_data
@@ -33,6 +36,9 @@ class UI:
         page.render()
 
 
+"""
+Class that contains the main layout of the app
+"""
 class Layout:
     def render_header(self, title: str) -> None:
         st.markdown(

@@ -4,6 +4,9 @@ from .page import Page
 from .. import components
 
 
+"""
+Page that displays team statistics
+"""
 class TeamStats(Page):
     def get_title(self) -> str:
         return 'Team Statistics'

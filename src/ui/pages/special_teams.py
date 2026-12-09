@@ -4,6 +4,9 @@ from .page import Page
 from .. import components
 
 
+"""
+Page that displays power play and penalty killing statistics
+"""
 class SpecialTeams(Page):
     def get_title(self) -> str:
         return 'Special Teams'

@@ -24,6 +24,10 @@ FEATURE_COLUMNS = [
     'is_en'
 ]
 
+
+"""
+Class that handles xG calculations
+"""
 class XgCalculator:
     def __init__(self, df_store: DataFrameStore) -> None:
         self._df_store = df_store
@@ -31,6 +35,9 @@ class XgCalculator:
         self._df_gk_changes = pd.DataFrame()
 
 
+    """
+    Load the raw shot and goalkeeper change data
+    """
     def _load_data(self) -> None:
         self._df_shot_data = self._df_store.load_data(f'SELECT * FROM {Tables.SHOT}')
         self._df_gk_changes = self._df_store.load_data(f'SELECT * FROM {Tables.GK_CHANGE}')
@@ -44,6 +51,18 @@ class XgCalculator:
         self._df_shot_data['posYToGoal'] = self._df_shot_data['posY'] - POSY_GOAL
 
 
+    """
+    Get all inputs required by the model from the raw data:
+    distance: the distance to the net from which the shot is taken
+    angle: The angle to the centre of the net from where the shot was taken.
+    is_pp: Whether a shot was taken on the power play.
+    is_sh: Whether a shot was taken while shorthanded.
+    is_en: Whether a shot was taken against an empty net.
+    time_since_last_shot_capped: How many seconds after the previous shot a given shot happens. Capped at 20s.
+    is_same_team: Whether the previous shot was taken by the same team.
+    is_rebound: Whether a shot comes off a rebound.
+    is_rush: Whether a shot comes from a counterattack.    
+    """
     def _preprocess_data(self) -> pd.DataFrame:
         df_shot_data_for_model = self._df_shot_data.copy()
 
@@ -126,11 +145,11 @@ class XgCalculator:
 
     Returns a list of dictonaries containing all the period in which a team pulled its goalkeeper with format
     {
-    "game_id": unique ID of the game in which the goalkeeper was pulled
-    "team_id": unique ID of the team that pulled the goalkeeper
-    "gk_out": the game time (in seconds) at which the goalkeeper was pulled
-    "gk_in": the game time (in seconds) at which the goalkeeper was put back 
-            (3600 if a team ends regulation with the goalkeeper pulled, 3900 if a team ends overtime with the goalkeeper pulled)
+        "game_id": unique ID of the game in which the goalkeeper was pulled
+        "team_id": unique ID of the team that pulled the goalkeeper
+        "gk_out": the game time (in seconds) at which the goalkeeper was pulled
+        "gk_in": the game time (in seconds) at which the goalkeeper was put back 
+                (3600 if a team ends regulation with the goalkeeper pulled, 3900 if a team ends overtime with the goalkeeper pulled)
     }
     """
     def _get_en_times(self) -> list[dict]:
@@ -167,11 +186,17 @@ class XgCalculator:
         )
 
 
+    """
+    Load the xG model
+    """
     def _get_model(self) -> Any:
         model_file_name = f'xg_model_{SEASON}'
         return joblib.load(f'model/{model_file_name}.joblib')
 
 
+    """
+    Add xG value to every shot stored in the shot table.
+    """
     def calculate_xg(self) -> None:
         self._load_data()
 

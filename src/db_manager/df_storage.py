@@ -7,11 +7,17 @@ from db_manager import SQLConnectionManager
 MAX_SQLITE_PARAMS = 32766 # Le nombre de colonne de dataframe que sqlite peut enregistrer en un seul chunk
 
 
+"""
+Class that interfaces pandas dataframes with the database
+"""
 class DataFrameStore:
     def __init__(self, connection_manager: SQLConnectionManager):
         self.connection_manager = connection_manager
 
-    
+
+    """
+    Stores a pandas dataframe into an SQL table
+    """
     def save_data(self, df: pd.DataFrame, table_name: str) -> None:
         if df.empty:
             return
@@ -31,6 +37,9 @@ class DataFrameStore:
             )
 
 
+    """
+    Loads the result of an SQL query into a pandas dataframe
+    """
     def load_data(self, query: str) -> pd.DataFrame:
         with self.connection_manager.get_connection() as conn:
             df = pd.read_sql_query(query, con=conn)
@@ -38,6 +47,9 @@ class DataFrameStore:
         return df
 
 
+    """
+    Returns a boolean that indicates whether a table exists and contains data
+    """
     def table_has_data(self, table_name: str) -> bool:
         # Query to check whether the table exists
         exists_query = 'SELECT name FROM sqlite_master WHERE type="table" AND name=?;'

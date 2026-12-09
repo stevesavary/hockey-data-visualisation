@@ -9,12 +9,19 @@ if TYPE_CHECKING:
     from db_manager import DataFrameStore
 
 
+"""
+Class the handles the downloading of raw data from the public API
+"""
 class DataIngestor:
     def __init__(self, df_store: DataFrameStore) -> None:
         self._df_store = df_store
         self._http_client = HttpClient()
 
 
+    """
+    Returns a boolean value that indicates whether the raw data are already present in the database
+    The app will force download the data regardless of the command line if raw data are not available
+    """
     @classmethod
     def raw_data_in_db(cls, df_store: DataFrameStore) -> bool:
         return ( 
@@ -26,6 +33,19 @@ class DataIngestor:
         )
 
 
+    """
+    Download the list of teams from the API and stores them in a table
+    The payload comes as a list of dictionaries whose most relevant fields are the team's ID, short name and full name
+    [
+        {
+            'teamId': string,
+            'shortName': string,
+            'name': string
+            ...
+        },
+        ...
+    ]
+    """
     def _get_teams(self) -> None:
         print('Getting team data from public API')
         payload = self._http_client.fetch_payload(TEAMS_API_URL)
@@ -37,6 +57,12 @@ class DataIngestor:
         self._df_store.save_data(df, Tables.TEAM)
 
 
+    """
+    Download the list of players from the API and stores them in a table
+    The payload comes as a list of dictionaries whose most relevant fields are the player's ID, first name, 
+    last name and position. The possible values for position are "goalkeeper", "defender" and "forwarder".
+    Only the capitalised first letter is stored in the database
+    """
     def _get_players(self) -> None:
         print('Getting player data from public API')
         payload = self._http_client.fetch_payload(PLAYERS_API_URL)
@@ -49,6 +75,21 @@ class DataIngestor:
         self._df_store.save_data(df, Tables.PLAYER)
 
 
+    """
+    Download game data from the API
+    The https://www.nationalleague.ch/api/games endpoint provides all games played during the curent season,
+    whether they are part of the preseason, regular season or playoffs. To limit the app to the regular season
+    and to make it possible to visualise data from a season other than the current one, the data are downloaded
+    game by game.
+    The payload is a JSON structure whose relevant fields are:
+    overview: summary of the game, including its ID, both teams, the final score and whether the game went to overtime
+    actions: summary of goals, penalties and goalkeeper changes. Used to deduce which shots were taken against an empty
+    shotsHome: all shots taken by the home team
+    shotsAway: all shots taken by the visiting team
+    teamStatsHome: team statistics of the home team, used to retrieve the team's power play time
+    teamStatsAway: team statistics of the visiting team, used to retrieve the team's power play time
+    The data are stored in three tables containing the games, the shots and the goalkeeper changes
+    """
     def _get_games(self) -> None:
         print('Getting game data from public API')
         all_game_data = []

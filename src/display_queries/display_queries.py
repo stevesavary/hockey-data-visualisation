@@ -8,6 +8,9 @@ if TYPE_CHECKING:
     from db_manager import DataFrameStore
 
 
+"""
+Class that provides the datasets required by the UI
+"""
 class DisplayData:
     def __init__(self, df_store: DataFrameStore) -> None:
         self._df_store = df_store

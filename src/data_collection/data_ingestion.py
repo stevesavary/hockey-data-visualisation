@@ -25,11 +25,11 @@ class DataIngestor:
     @classmethod
     def raw_data_in_db(cls, df_store: DataFrameStore) -> bool:
         return ( 
-            df_store.table_has_data(Tables.TEAM) and
-            df_store.table_has_data(Tables.PLAYER) and
-            df_store.table_has_data(Tables.GAME) and
-            df_store.table_has_data(Tables.SHOT) and
-            df_store.table_has_data(Tables.GK_CHANGE)
+            df_store.table_has_data(Tables.RAW_TEAM) and
+            df_store.table_has_data(Tables.RAW_PLAYER) and
+            df_store.table_has_data(Tables.RAW_GAME) and
+            df_store.table_has_data(Tables.RAW_SHOT) and
+            df_store.table_has_data(Tables.RAW_GK_CHANGE)
         )
 
 
@@ -54,7 +54,7 @@ class DataIngestor:
             columns=['teamId', 'shortName', 'name']
         ).rename(columns={'teamId': 'team_id', 'shortName': 'short_name'})
         print('Saving team data to database')
-        self._df_store.save_data(df, Tables.TEAM)
+        self._df_store.save_data(df, Tables.RAW_TEAM)
 
 
     """
@@ -72,7 +72,7 @@ class DataIngestor:
         ).rename(columns={'playerId': 'player_id', 'firstName': 'first_name', 'lastName': 'last_name'})
         df['position'] = df['position'].str[0].str.upper()
         print('Saving player data to database')
-        self._df_store.save_data(df, Tables.PLAYER)
+        self._df_store.save_data(df, Tables.RAW_PLAYER)
 
 
     """
@@ -161,9 +161,9 @@ class DataIngestor:
         df_gk_changes = pd.DataFrame(gk_actions)
 
         print('Saving game data to database')
-        self._df_store.save_data(df_game, Tables.GAME)
-        self._df_store.save_data(df_shot, Tables.SHOT)
-        self._df_store.save_data(df_gk_changes, Tables.GK_CHANGE)
+        self._df_store.save_data(df_game, Tables.RAW_GAME)
+        self._df_store.save_data(df_shot, Tables.RAW_SHOT)
+        self._df_store.save_data(df_gk_changes, Tables.RAW_GK_CHANGE)
 
 
     @st.cache_data

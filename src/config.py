@@ -5,17 +5,17 @@ DB_PATH: Final[str] = f'db/data_{SEASON}.db'
 
 # Database tables names
 class Tables:
-    TEAM: Final[str] = 'team'
-    PLAYER: Final[str] = 'player'
-    GAME: Final[str] = 'game'
-    SHOT: Final[str] = 'shot'
-    GK_CHANGE: Final[str] = 'gk_change'
-    TEAM_STATS: Final[str] = 'team_stat'
-    PLAYER_STATS: Final[str] = 'player_stat'
-    GAME_XG: Final[str] = 'game_xg'
-    XG_STANDINGS: Final[str] = 'xg_standing'
-    SHOTS_BREAKDOWN: Final[str] = 'shots_breakdown'
-    POWERPLAY_XG: Final[str] = 'powerplay_xg'
+    RAW_TEAM: Final[str] = 'raw_team'
+    RAW_PLAYER: Final[str] = 'raw_player'
+    RAW_GAME: Final[str] = 'raw_game'
+    RAW_SHOT: Final[str] = 'raw_shot'
+    RAW_GK_CHANGE: Final[str] = 'raw_gk_change'
+    TEAM_STATS: Final[str] = 'processed_team_stat'
+    PLAYER_STATS: Final[str] = 'processed_player_stat'
+    GAME_XG: Final[str] = 'processed_game'
+    XG_STANDINGS: Final[str] = 'processed_xg_standing'
+    SHOTS_BREAKDOWN: Final[str] = 'processed_shots_breakdown'
+    POWERPLAY_XG: Final[str] = 'processed_powerplay_xg'
 
 # API
 TEAMS_API_URL: Final[str] = 'https://www.nationalleague.ch/api/teams'

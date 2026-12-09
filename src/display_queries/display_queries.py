@@ -21,7 +21,7 @@ class DisplayData:
         query = f"""
             SELECT
                 posX, posY, sit, xg
-            FROM {Tables.SHOT}
+            FROM {Tables.RAW_SHOT}
         """
         return _self._df_store.load_data(query)
 

@@ -39,8 +39,8 @@ class XgCalculator:
     Load the raw shot and goalkeeper change data
     """
     def _load_data(self) -> None:
-        self._df_shot_data = self._df_store.load_data(f'SELECT * FROM {Tables.SHOT}')
-        self._df_gk_changes = self._df_store.load_data(f'SELECT * FROM {Tables.GK_CHANGE}')
+        self._df_shot_data = self._df_store.load_data(f'SELECT * FROM {Tables.RAW_SHOT}')
+        self._df_gk_changes = self._df_store.load_data(f'SELECT * FROM {Tables.RAW_GK_CHANGE}')
 
         # Remove blocked shots and duplicates
         self._df_shot_data = self._df_shot_data[self._df_shot_data['type'] != 'BLOCK'].copy().reset_index(drop=True)
@@ -212,4 +212,4 @@ class XgCalculator:
         self._df_shot_data['xg'] = self._df_shot_data['_row_id'].map(predictions)
 
         self._df_shot_data.drop(columns='_row_id', inplace=True)
-        self._df_store.save_data(self._df_shot_data, Tables.SHOT)
+        self._df_store.save_data(self._df_shot_data, Tables.RAW_SHOT)

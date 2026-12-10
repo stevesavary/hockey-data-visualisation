@@ -33,18 +33,12 @@ class PlayerStats(Page):
             st.markdown('<h6>Actual Goals vs Expected Goals</h6>', unsafe_allow_html=True)
 
             situation_fields = {
-                'Total': ['g', 'xg', 'diff'],
-                'Even Strength': ['esg', 'esxg', 'esdiff'],
-                'Power Play': ['ppg', 'ppxg', 'ppdiff'],
-                'Short Handed': ['shg', 'shxg', 'shdiff']
+                '': ['g', 'xg', 'diff'],
+                'EQ': ['esg', 'esxg', 'esdiff'],
+                'PP': ['ppg', 'ppxg', 'ppdiff'],
+                'PK': ['shg', 'shxg', 'shdiff']
             }
-            situation = st.segmented_control(
-                'Situation Selection',
-                options=list(situation_fields.keys()),
-                default='Total',
-                required=True,
-                label_visibility='collapsed'
-            )
+            situation = components.situation_filter('player_stats')
             
             df_display = df_player_xg[['name', 'position'] + situation_fields[situation]]
             column_config={

@@ -23,23 +23,10 @@ class ShotsAnalysis(Page):
         )
         df_shot_off_zone = df_shot[df_shot['posY'] <= plot_bound.top]
 
-        situation_filters = {
-            'Total': '',
-            'Even Strength': 'EQ',
-            'Power Play': 'PP',
-            'Short Handed': 'PK'
-        }
-        selected_situation = st.segmented_control(
-            'Situation Selection',
-            options=list(situation_filters.keys()),
-            default='Total',
-            required=True,
-            label_visibility='collapsed'
-        )
-        situation_filter = situation_filters[selected_situation]
+        situation_filter_hm = components.situation_filter('heat_map')
 
-        if situation_filter != '':
-            df_shot_off_zone = df_shot_off_zone[df_shot_off_zone['sit'] == situation_filter]
+        if situation_filter_hm != '':
+            df_shot_off_zone = df_shot_off_zone[df_shot_off_zone['sit'] == situation_filter_hm]
 
         left_col, right_col = st.columns([1, 1], gap='large')
 
@@ -69,6 +56,10 @@ class ShotsAnalysis(Page):
 
         with left_col:
             st.markdown('<h5 style="text-align: center;">xG Distribution</h5>', unsafe_allow_html=True)
+
+            situation_filter_dist = components.situation_filter('xg_dist')
+            if situation_filter_dist != '':
+                df_shot = df_shot[df_shot['sit'] == situation_filter_dist]
 
             bins = np.arange(0, 0.5, 0.025).tolist()
             df_non_goals = df_shot.loc[df_shot['type'] != 'GOAL', 'xg']

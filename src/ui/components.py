@@ -17,6 +17,24 @@ class PlotBounds:
     top: float
 
 
+def situation_filter(key: str) -> str:
+    situation_filters = {
+        'Total': '',
+        'Even Strength': 'EQ',
+        'Power Play': 'PP',
+        'Short Handed': 'PK'
+    }
+    selected_situation = st.segmented_control(
+        'Situation Selection',
+        options=list(situation_filters.keys()),
+        default='Total',
+        required=True,
+        label_visibility='collapsed',
+        key=f'sb_sit_{key}'
+    )
+    return situation_filters[selected_situation]
+
+
 def dataframe(df: pd.DataFrame, column_config: dict | None=None) -> None:
     format_dict = {
         col: '{:,.2f}'

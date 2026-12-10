@@ -194,3 +194,19 @@ def heat_map(x: pd.Series, y: pd.Series, weights: pd.Series, plot_bound: PlotBou
     ax.set_yticks([])
    
     st.pyplot(fig)
+
+
+def histogram(data: list[pd.DataFrame], bins: list[float], labels: list[str]) -> None:
+    fig, ax = plt.subplots(figsize=(6, 4))
+    
+    ax.hist(
+        data,
+        bins=bins,
+        stacked=True,
+        label=labels
+    )
+    ax.set_xlabel('xG')
+    ax.set_ylabel('Shots')
+    ax.legend()
+
+    st.pyplot(fig)

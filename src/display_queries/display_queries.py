@@ -20,8 +20,9 @@ class DisplayData:
     def get_shot_data(_self) -> pd.DataFrame:
         query = f"""
             SELECT
-                posX, posY, sit, xg
+                posX, posY, sit, xg, type
             FROM {Tables.PROCESSED_SHOT}
+            WHERE is_en = 0 
         """
         return _self._df_store.load_data(query)
 

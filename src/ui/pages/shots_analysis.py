@@ -16,17 +16,35 @@ class ShotsAnalysis(Page):
     
     def render(self) -> None:
         df_shot = self._display_data.get_shot_data()
+        df_shot_breakdown = self._display_data.get_shot_breakdown()
+
+        left_filter, right_filter = st.columns([1,7])
+
+        with left_filter:
+            # Team filter
+            df_team = self._display_data.get_team_data()
+            team_dict = df_team.set_index('name')['team_id'].to_dict()
+            team_filter = components.dropdown_filter(team_dict, 'All Teams', 150, 'team_filter')
+
+        with right_filter:
+            # Situation filter
+            situation_filter = components.situation_filter('heat_map')
+
+        st.write('')
+
+        # Apply filters
+        if team_filter is not None:
+            df_shot = df_shot[df_shot['team_id'] == team_filter]
+            #df_shot_breakdown = df_shot_breakdown[df_shot['team_id'] == team_filter]
+
+        if situation_filter != '':
+            df_shot = df_shot[df_shot['sit'] == situation_filter]        
 
         # Shot heat maps
         plot_bound = components.PlotBounds(
             left=0, right=30, bottom=0, top=24
         )
         df_shot_off_zone = df_shot[df_shot['posY'] <= plot_bound.top]
-
-        situation_filter_hm = components.situation_filter('heat_map')
-
-        if situation_filter_hm != '':
-            df_shot_off_zone = df_shot_off_zone[df_shot_off_zone['sit'] == situation_filter_hm]
 
         left_col, right_col = st.columns([1, 1], gap='large')
 
@@ -51,27 +69,43 @@ class ShotsAnalysis(Page):
             )
 
         st.write('')
-        # xG distribution histogram
+
         left_col, right_col = st.columns([1,1], gap='large')
 
         with left_col:
-            st.markdown('<h5 style="text-align: center;">xG Distribution</h5>', unsafe_allow_html=True)
-
-            situation_filter_dist = components.situation_filter('xg_dist')
-            if situation_filter_dist != '':
-                df_shot = df_shot[df_shot['sit'] == situation_filter_dist]
+            # xG distribution histogram
+            st.markdown('<h5 style="text-align: center;">Expected Goals Distribution</h5>', unsafe_allow_html=True)
 
             bins = np.arange(0, 0.5, 0.025).tolist()
             df_non_goals = df_shot.loc[df_shot['type'] != 'GOAL', 'xg']
             df_goals = df_shot.loc[df_shot['type'] == 'GOAL', 'xg']
             hist_data = [df_non_goals, df_goals]
-            components.histogram(hist_data, bins, ['Non Goals', 'Goals'])
+            components.histogram(
+                hist_data, 
+                bins, 
+                labels=['Non Goals', 'Goals'],
+                x_label='Expected Goals',
+                y_label='Shots'
+            )
+
+        with right_col:
+            # Shot distance vs xG scatter plot
+            st.markdown('<h5 style="text-align: center;">Distance vs Expected Goals</h5>', unsafe_allow_html=True)
+
+            df_shot_off_zone['color'] = np.where(df_shot_off_zone['type']=='GOAL', 'red', 'blue')
+
+            components.shot_scatterplot(
+                x=df_shot_off_zone['distance'], 
+                y=df_shot_off_zone['xg'],
+                colors=df_shot_off_zone['color'],
+                x_label='Shot Distance',
+                y_label='Expected Goals'
+            )
 
         # Shot breakdown table
         left_col, right_col = st.columns([2, 1])
 
         with left_col:
-            df_shot_breakdown = self._display_data.get_shot_breakdown()
             column_config={
                 'shotType': st.column_config.TextColumn(label='Breakdown', width=150),
                 'shots': st.column_config.NumberColumn(label='Shots', width=100),

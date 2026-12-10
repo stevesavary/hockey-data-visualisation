@@ -1,3 +1,4 @@
+from matplotlib.patches import Patch
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -35,6 +36,22 @@ def situation_filter(key: str) -> str:
     return situation_filters[selected_situation]
 
 
+def dropdown_filter(options: dict, all_label: str | None, width: int, key: str) -> str | None:
+    if all_label is not None:
+        options = {
+            all_label: None,
+            **options
+        }
+    filter_value = st.selectbox(
+        label='Filter',
+        options=list(options.keys()),
+        width=width,
+        label_visibility='collapsed',
+        key=f'sb_sit_{key}'
+    )
+    return options[filter_value]
+
+
 def dataframe(df: pd.DataFrame, column_config: dict | None=None) -> None:
     format_dict = {
         col: '{:,.2f}'
@@ -56,19 +73,13 @@ def player_dataframe(df: pd.DataFrame, key:str, column_config: dict | None=None)
     }
 
     position_filter_options = {
-        'A': 'All',
-        'F': 'Forwards',
-        'D': 'Defensemen',
-        'G': 'Goaltenders',
+        'Forwards': 'F',
+        'Defensemen': 'D',
+        'Goaltenders': 'G',
     }
-    position_filter = st.selectbox(
-        'Position Filter', 
-        options=list(position_filter_options.keys()),
-        format_func=lambda key: position_filter_options[key],
-        width=150,
-        key=f'sb_sit_{key}'
-    )
-    if position_filter != 'A':
+    position_filter = dropdown_filter(position_filter_options, 'All Positions', 150, key)
+
+    if position_filter is not None:
         df = df[df['position'] == position_filter]    
 
     st.dataframe(
@@ -145,6 +156,19 @@ def player_scatterplot(x: pd.Series, y: pd.Series, labels: pd.Series, x_label: s
     st.pyplot(fig)
 
 
+def shot_scatterplot(x: pd.Series, y: pd.Series, colors: pd.Series, x_label: str='', y_label: str='') -> None:
+    fig, ax = plt.subplots(figsize=(6, 4))
+
+    ax.scatter(x, y, color=colors, alpha=0.6, marker='.')
+
+    ax.set_facecolor('#F1DDC6')
+    ax.grid(True, linestyle='--', linewidth=0.5, alpha=0.7)
+    ax.set_xlabel(x_label)
+    ax.set_ylabel(y_label)
+
+    st.pyplot(fig)
+
+
 def heat_map(x: pd.Series, y: pd.Series, weights: pd.Series, plot_bound: PlotBounds, show_average: bool=False) -> None:
     x_size = (plot_bound.right - plot_bound.left) / 5
     y_size = (plot_bound.top - plot_bound.bottom) / 5
@@ -214,7 +238,7 @@ def heat_map(x: pd.Series, y: pd.Series, weights: pd.Series, plot_bound: PlotBou
     st.pyplot(fig)
 
 
-def histogram(data: list[pd.DataFrame], bins: list[float], labels: list[str]) -> None:
+def histogram(data: list[pd.DataFrame], bins: list[float], labels: list[str], x_label: str='', y_label: str='') -> None:
     fig, ax = plt.subplots(figsize=(6, 4))
     
     ax.hist(
@@ -223,8 +247,10 @@ def histogram(data: list[pd.DataFrame], bins: list[float], labels: list[str]) ->
         stacked=True,
         label=labels
     )
-    ax.set_xlabel('xG')
-    ax.set_ylabel('Shots')
+    ax.set_facecolor('#F1DDC6')
+    ax.grid(True, linestyle='--', linewidth=0.5, alpha=0.7)
+    ax.set_xlabel(x_label)
+    ax.set_ylabel(y_label)
     ax.legend()
 
     st.pyplot(fig)

@@ -43,7 +43,7 @@ class TeamStats(Page):
                 'diffvsx': 'GD-xGD',
             }
             st.markdown('<h6>Teams Statistics</h6>', unsafe_allow_html=True)
-            components.dataframe(df_team_stats.drop(columns=['short_name']), column_config=column_config)
+            components.dataframe(df_team_stats.drop(columns=['team_id', 'short_name']), column_config=column_config)
             st.text('GF: Goals For\txGF: Expected Goals For\tGA: Goals Against\txGA: Expected Goals Against\nGD: Goal Difference\txGF: Expected Goal Difference')
 
         with right_col:

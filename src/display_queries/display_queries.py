@@ -20,7 +20,7 @@ class DisplayData:
     def get_shot_data(_self) -> pd.DataFrame:
         query = f"""
             SELECT
-                posX, posY, sit, xg, type
+                team_id, distance, posX, posY, sit, xg, type
             FROM {Tables.PROCESSED_SHOT}
             WHERE is_en = 0 
         """
@@ -50,7 +50,7 @@ class DisplayData:
     def get_team_data(_self) -> pd.DataFrame:
         query = f"""
             SELECT 
-                name, short_name, gp,
+                team_id, name, short_name, gp,
                 gf, xgf, gf-xgf AS gfvsx,
                 ga, xga, ga-xga AS gavsx,
                 gf-ga AS diff, xgf-xga AS xdiff, (gf-ga)-(xgf-xga) AS diffvsx

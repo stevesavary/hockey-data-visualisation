@@ -46,10 +46,6 @@ class XgCalculator:
         self._df_shot_data = self._df_shot_data[self._df_shot_data['type'] != 'BLOCK'].copy().reset_index(drop=True)
         self._df_shot_data = self._df_shot_data.drop_duplicates(subset=['game_id', 'team_id', 'player_id', 'sec', 'time', 'posX', 'posY', 'type'])
 
-        # Add position relative to goal
-        self._df_shot_data['posXToGoal'] = self._df_shot_data['posX'] - POSX_GOAL
-        self._df_shot_data['posYToGoal'] = self._df_shot_data['posY'] - POSY_GOAL
-
 
     """
     Get all inputs required by the model from the raw data:
@@ -64,61 +60,64 @@ class XgCalculator:
     is_rush: Whether a shot comes from a counterattack.    
     """
     def _preprocess_data(self) -> pd.DataFrame:
-        df_shot_data_for_model = self._df_shot_data.copy()
+        # Add position relative to goal
+        self._df_shot_data['posXToGoal'] = self._df_shot_data['posX'] - POSX_GOAL
+        self._df_shot_data['posYToGoal'] = self._df_shot_data['posY'] - POSY_GOAL
 
         # Calculate shot position
-        df_shot_data_for_model['distance'] = np.sqrt(df_shot_data_for_model['posXToGoal']**2 + df_shot_data_for_model['posYToGoal']**2)
-        df_shot_data_for_model['angle'] = np.arctan(np.abs(df_shot_data_for_model['posXToGoal'] / df_shot_data_for_model['posYToGoal']))
+        self._df_shot_data['distance'] = np.sqrt(self._df_shot_data['posXToGoal']**2 + self._df_shot_data['posYToGoal']**2)
+        self._df_shot_data['angle'] = np.arctan(np.abs(self._df_shot_data['posXToGoal'] / self._df_shot_data['posYToGoal']))
 
         # Shots from behind the net should have an angle between pi/2 and pi
-        df_shot_data_for_model.loc[df_shot_data_for_model['posYToGoal'] < 0, 'angle'] = math.pi - df_shot_data_for_model['angle']
+        self._df_shot_data.loc[self._df_shot_data['posYToGoal'] < 0, 'angle'] = math.pi - self._df_shot_data['angle']
 
         # Variable for PP / SH situations
-        df_shot_data_for_model['is_pp'] = np.where(df_shot_data_for_model['sit'] == 'PP', 1, 0)
-        df_shot_data_for_model['is_sh'] = np.where(df_shot_data_for_model['sit'] == 'PK', 1 ,0)
+        self._df_shot_data['is_pp'] = np.where(self._df_shot_data['sit'] == 'PP', 1, 0)
+        self._df_shot_data['is_sh'] = np.where(self._df_shot_data['sit'] == 'PK', 1 ,0)
 
         # Calculate time since last shot
-        df_shot_data_for_model = df_shot_data_for_model.sort_values(by=['game_id', 'time'])
-        df_shot_data_for_model['prev_game_id'] = df_shot_data_for_model['game_id'].shift(1)
-        df_shot_data_for_model['prev_team_id'] = df_shot_data_for_model['team_id'].shift(1)
-        df_shot_data_for_model['prev_time'] = df_shot_data_for_model['time'].shift(1)
-        df_shot_data_for_model['raw_time_elapsed'] = df_shot_data_for_model['time'] - df_shot_data_for_model['prev_time']
+        self._df_shot_data = self._df_shot_data.sort_values(by=['game_id', 'time'])
+        self._df_shot_data['prev_game_id'] = self._df_shot_data['game_id'].shift(1)
+        self._df_shot_data['prev_team_id'] = self._df_shot_data['team_id'].shift(1)
+        self._df_shot_data['prev_time'] = self._df_shot_data['time'].shift(1)
+        self._df_shot_data['raw_time_elapsed'] = self._df_shot_data['time'] - self._df_shot_data['prev_time']
 
         # Set time since last shot to 999 for the first shot of a game
-        df_shot_data_for_model['time_since_last_shot'] = np.where(
-            df_shot_data_for_model['game_id'] == df_shot_data_for_model['prev_game_id'], 
-            df_shot_data_for_model['raw_time_elapsed'], 
+        self._df_shot_data['time_since_last_shot'] = np.where(
+            self._df_shot_data['game_id'] == self._df_shot_data['prev_game_id'], 
+            self._df_shot_data['raw_time_elapsed'], 
             999
         )
 
         # Cap time since last shot to 20s
-        df_shot_data_for_model['time_since_last_shot_capped'] = df_shot_data_for_model['time_since_last_shot'].clip(upper=20)
+        self._df_shot_data['time_since_last_shot_capped'] = self._df_shot_data['time_since_last_shot'].clip(upper=20)
 
-        df_shot_data_for_model['is_same_team'] = np.where(
-            (df_shot_data_for_model['game_id'] == df_shot_data_for_model['prev_game_id']) & (df_shot_data_for_model['team_id'] == df_shot_data_for_model['prev_team_id']), 
+        self._df_shot_data['is_same_team'] = np.where(
+            (self._df_shot_data['game_id'] == self._df_shot_data['prev_game_id']) & (self._df_shot_data['team_id'] == self._df_shot_data['prev_team_id']), 
             1, 
             0
         )
 
         # Flag for rebounds
-        df_shot_data_for_model['is_rebound'] = np.where((
-            df_shot_data_for_model['time_since_last_shot'] <= 3) & (df_shot_data_for_model['is_same_team'] == 1), 
+        self._df_shot_data['is_rebound'] = np.where((
+            self._df_shot_data['time_since_last_shot'] <= 3) & (self._df_shot_data['is_same_team'] == 1), 
             1, 
             0
         )
 
         # Flag for rushes
-        df_shot_data_for_model['is_rush'] = np.where(
-            (df_shot_data_for_model['time_since_last_shot'] <= 8) & (df_shot_data_for_model['is_same_team'] == 0), 
+        self._df_shot_data['is_rush'] = np.where(
+            (self._df_shot_data['time_since_last_shot'] <= 8) & (self._df_shot_data['is_same_team'] == 0), 
             1, 
             0
         )
 
         # Flag for shots taken against an empty net
         en_times = self._get_en_times()
-        df_shot_data_for_model['is_en'] = df_shot_data_for_model.apply(lambda row: self._get_is_en(row, en_times), axis=1)
+        self._df_shot_data['is_en'] = self._df_shot_data.apply(lambda row: self._get_is_en(row, en_times), axis=1)
 
         # Keep only model features
+        df_shot_data_for_model = self._df_shot_data.copy()
         df_shot_data_for_model = df_shot_data_for_model[FEATURE_COLUMNS]
 
         return df_shot_data_for_model

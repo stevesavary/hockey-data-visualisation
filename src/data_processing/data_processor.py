@@ -15,7 +15,7 @@ Class that processes the raw data with SQL queries and stores the results in new
 class DataProcessor:
     # Dictionary that maps every processed table name to the query used to create it
     TABLE_QUERIES = {
-        Tables.GAME_XG: f"""
+        Tables.PROCESSED_GAME: f"""
             SELECT 
                 {Tables.RAW_GAME}.game_id, 
                 home_team_id, 
@@ -23,14 +23,20 @@ class DataProcessor:
                 home_score, 
                 away_score, 
                 is_overtime, 
+                home_shot,
+                away_shot,
                 home_xg,
                 away_xg
             FROM {Tables.RAW_GAME}
             INNER JOIN (
-                SELECT game_id, team_id, SUM(xg) AS home_xg FROM {Tables.PROCESSED_SHOT} GROUP BY {Tables.PROCESSED_SHOT}.game_id, {Tables.PROCESSED_SHOT}.team_id
+                SELECT 
+                    game_id, team_id, SUM(xg) AS home_xg, COUNT(xg) AS home_shot 
+                FROM {Tables.PROCESSED_SHOT} GROUP BY {Tables.PROCESSED_SHOT}.game_id, {Tables.PROCESSED_SHOT}.team_id
             ) game_home_xg ON {Tables.RAW_GAME}.game_id=game_home_xg.game_id AND {Tables.RAW_GAME}.home_team_id=game_home_xg.team_id
             INNER JOIN (
-                SELECT game_id, team_id, SUM(xg) AS away_xg FROM {Tables.PROCESSED_SHOT} GROUP BY {Tables.PROCESSED_SHOT}.game_id, {Tables.PROCESSED_SHOT}.team_id
+                SELECT
+                    game_id, team_id, SUM(xg) AS away_xg, COUNT(xg) AS away_shot
+                FROM {Tables.PROCESSED_SHOT} GROUP BY {Tables.PROCESSED_SHOT}.game_id, {Tables.PROCESSED_SHOT}.team_id
             ) game_away_xg ON {Tables.RAW_GAME}.game_id=game_away_xg.game_id AND {Tables.RAW_GAME}.away_team_id=game_away_xg.team_id
         """,
 
@@ -42,12 +48,18 @@ class DataProcessor:
                 COUNT({Tables.RAW_TEAM}.team_id) AS gp,
                 SUM(gf) AS gf, 
                 SUM(ga) AS ga, 
+                SUM(sf) AS sf,
+                SUM(sa) AS sa,
                 SUM(xgf) AS xgf, 
                 SUM(xga) AS xga 
             FROM {Tables.RAW_TEAM} INNER JOIN(
-                SELECT home_team_id AS team_id, home_score AS gf, away_score AS ga, home_xg AS xgf, away_xg AS xga FROM {Tables.GAME_XG}
+                SELECT 
+                    home_team_id AS team_id, home_score AS gf, away_score AS ga, home_xg AS xgf, away_xg AS xga, home_shot AS sf, away_shot AS sa
+                FROM {Tables.PROCESSED_GAME}
                 UNION ALL
-                SELECT away_team_id AS team_id, away_score AS gf, home_score AS ga, away_xg AS xgf, home_xg AS xga FROM {Tables.GAME_XG}
+                SELECT
+                    away_team_id AS team_id, away_score AS gf, home_score AS ga, away_xg AS xgf, home_xg AS xga, away_shot AS sf, home_shot AS sa
+                FROM {Tables.PROCESSED_GAME}
             ) all_score ON {Tables.RAW_TEAM}.team_id=all_score.team_id
             GROUP BY {Tables.RAW_TEAM}.team_id
         """,
@@ -78,9 +90,9 @@ class DataProcessor:
                 SUM(xgf) AS xgf,
                 SUM(xga) AS xga
             FROM (
-                SELECT home_team_id AS team_id, home_xg AS xgf, away_xg AS xga, home_xg > away_xg AS w, away_xg > home_xg AS l FROM {Tables.GAME_XG}
+                SELECT home_team_id AS team_id, home_xg AS xgf, away_xg AS xga, home_xg > away_xg AS w, away_xg > home_xg AS l FROM {Tables.PROCESSED_GAME}
                 UNION ALL
-                SELECT away_team_id AS team_id, away_xg AS xgf, home_xg AS xga, away_xg > home_xg AS w, home_xg > away_xg AS l FROM {Tables.GAME_XG}
+                SELECT away_team_id AS team_id, away_xg AS xgf, home_xg AS xga, away_xg > home_xg AS w, home_xg > away_xg AS l FROM {Tables.PROCESSED_GAME}
             ) games
             INNER JOIN {Tables.RAW_TEAM} on {Tables.RAW_TEAM}.team_id = games.team_id
             GROUP BY {Tables.RAW_TEAM}.team_id

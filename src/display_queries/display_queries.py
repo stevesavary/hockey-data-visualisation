@@ -51,7 +51,7 @@ class DisplayData:
     def get_team_data(_self) -> pd.DataFrame:
         query = f"""
             SELECT 
-                team_id, name, short_name, gp,
+                team_id, name, short_name, gp, sf, 
                 gf, xgf, gf-xgf AS gfvsx,
                 ga, xga, ga-xga AS gavsx,
                 gf-ga AS diff, xgf-xga AS xdiff, (gf-ga)-(xgf-xga) AS diffvsx

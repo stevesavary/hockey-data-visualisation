@@ -17,6 +17,8 @@ class UI:
 
 
     def show(self) -> None:
+        print('Rendering UI')
+        
         layout = Layout()
 
         selected_page = layout.render_sidebar()

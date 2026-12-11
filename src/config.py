@@ -13,7 +13,7 @@ class Tables:
     PROCESSED_SHOT: Final[str] = 'processed_shot'
     TEAM_STATS: Final[str] = 'processed_team_stat'
     PLAYER_STATS: Final[str] = 'processed_player_stat'
-    GAME_XG: Final[str] = 'processed_game'
+    PROCESSED_GAME: Final[str] = 'processed_game'
     XG_STANDINGS: Final[str] = 'processed_xg_standing'
     SHOTS_BREAKDOWN: Final[str] = 'processed_shots_breakdown'
     POWERPLAY_XG: Final[str] = 'processed_powerplay_xg'

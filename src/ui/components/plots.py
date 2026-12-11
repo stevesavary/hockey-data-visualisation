@@ -2,8 +2,8 @@ from typing import TYPE_CHECKING
 import streamlit as st
 import numpy as np
 from dataclasses import dataclass
-import math
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
 from matplotlib.offsetbox import OffsetImage, AnnotationBbox
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.ticker import MaxNLocator
@@ -20,34 +20,29 @@ class PlotBounds:
     top: float
 
 
-def team_scatterplot(plot_data: list[dict], x_label: str='', y_label: str='') -> None:
-    max_x = max(d['x'] for d in plot_data)
-    min_x = min(d['x'] for d in plot_data)
-    max_y = max(d['y'] for d in plot_data)
-    min_y = min(d['y'] for d in plot_data)
-    
-    fig, ax = plt.subplots(figsize=(6, 4))
+def team_scatterplot(x: pd.Series, y: pd.Series, img: pd.Series, x_label: str='', y_label: str='') -> None:
+    fig, ax = plt.subplots(figsize=(6, 4), dpi=100)
 
-    for point in plot_data:
-        img = plt.imread(f'img/{point["img"]}.png')
-        image_box = OffsetImage(img, zoom=0.4)
+    for x_coord, y_coord, image in zip(x, y, img):
+        image_box = OffsetImage(plt.imread(f'img/{image}.png'), zoom=0.5)
 
         annotation = AnnotationBbox(
             image_box,
-            (point['x'], point['y']),
+            (x_coord, y_coord),
             frameon=False
         )
         ax.add_artist(annotation)
 
     ax.set_facecolor('#F1DDC6')
     ax.grid(True, linestyle='--', linewidth=0.5, alpha=0.7)
-    ax.set_xlim(math.floor(min_x*4)/4, math.ceil(max_x*4)/4)
-    ax.set_ylim(math.ceil(max_y*4)/4, math.floor(min_y*4)/4)
+    ax.set_xlim(x.min() * 0.98, x.max() * 1.02)
+    ax.set_ylim(y.min() * 0.98, y.max() * 1.02)
     ax.set_xlabel(x_label, fontsize=8)
     ax.set_ylabel(y_label, fontsize=8)
     ax.tick_params(labelsize=8)
 
-    st.pyplot(fig, width='content')
+    plt.tight_layout()
+    st.pyplot(fig, width='stretch')
 
 
 def player_scatterplot(x: pd.Series, y: pd.Series, labels: pd.Series, x_label: str='', y_label: str='') -> None:
@@ -95,6 +90,7 @@ def shot_scatterplot(x: pd.Series, y: pd.Series, colors: pd.Series, x_label: str
     ax.set_xlabel(x_label)
     ax.set_ylabel(y_label)
 
+    plt.tight_layout()
     st.pyplot(fig)
 
 
@@ -163,7 +159,8 @@ def heat_map(x: pd.Series, y: pd.Series, weights: pd.Series, plot_bound: PlotBou
     )
     ax.set_xticks([])
     ax.set_yticks([])
-   
+
+    plt.tight_layout()
     st.pyplot(fig)
 
 
@@ -182,6 +179,7 @@ def histogram(data: list[pd.DataFrame], bins: list[float], labels: list[str], x_
     ax.set_ylabel(y_label)
     ax.legend()
 
+    plt.tight_layout()
     st.pyplot(fig)
 
 
@@ -189,5 +187,72 @@ def bar_chart(categ: pd.Series, values: pd.Series) -> None:
     fig, ax = plt.subplots(figsize=(6, 4))
 
     ax.bar(categ, values)
+    ax.set_facecolor('#F1DDC6')
 
+    plt.tight_layout()
+    st.pyplot(fig)
+
+
+def horizontal_bar_chart(categ: pd.Series, values: pd.Series) -> None:
+    fig, ax = plt.subplots(figsize=(6, 4))
+
+    colors = ['#2ECC71' if v > 0 else '#E74C3C' for v in values]
+
+    bars = ax.barh(categ, values, color=colors)
+    ax.set_facecolor('#F1DDC6')
+    ax.grid(axis='x', linestyle='--', linewidth=0.5, alpha=0.7)
+
+    for bar in bars:
+        y = bar.get_y() + bar.get_height() / 2
+        width = bar.get_width()
+        if width > 0:
+            ax.text(-1, y, f'{width:.1f}',va='center', ha='right') 
+        else:
+             ax.text(1, y, f'{width:.1f}',va='center', ha='left')         
+
+    plt.tight_layout()
+    st.pyplot(fig)
+
+
+def connected_dot_plot(categ: pd.Series, data_1: pd.Series, data_2: pd.Series, data_1_legend: str, data_2_legend: str) -> None:
+    fig, ax = plt.subplots(figsize=(6, 4))
+
+    for name, value_1, value_2 in zip(categ, data_1, data_2):
+        color = ('#2ECC71' if value_1 > value_2 else '#E74C3C')
+
+        # Connecting line
+        ax.plot(
+            [value_1, value_2],
+            [name, name],
+            color=color,
+            linewidth=2,
+            zorder=1
+        )
+        # Markers
+        ax.scatter(
+            value_1, name,
+            color='#3498DB',
+            s=65,
+            zorder=2
+        )
+        ax.scatter(
+            value_2, name,
+            color='#F57B08',
+            s=65,
+            zorder=2
+        )
+
+    ax.set_facecolor('#F1DDC6')
+    ax.grid(axis='x', linestyle='--', linewidth=0.5, alpha=0.7)
+    ax.legend(
+        handles=[
+            Line2D([], [], marker='o', color='w',
+                    markerfacecolor='#3498DB', label=data_1_legend),
+            Line2D([], [], marker='o', color='w',
+                    markerfacecolor='#F57B08', label=data_2_legend)
+        ],
+        loc='lower right'
+    )
+
+    plt.tight_layout()
     st.pyplot(fig)

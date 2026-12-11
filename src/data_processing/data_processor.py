@@ -89,6 +89,7 @@ class DataProcessor:
         Tables.SHOTS_BREAKDOWN: f"""
             WITH shot_data AS (
                 SELECT
+                    team_id,
                     type,
                     sit,
                     xG,
@@ -101,7 +102,8 @@ class DataProcessor:
                 FROM {Tables.PROCESSED_SHOT}
             )
             SELECT
-                'total' AS shotType,
+                team_id,
+                'Total' AS shotType,
                 COUNT(*) AS shots,
                 SUM(CASE WHEN type = 'MISS' THEN 1 ELSE 0 END) AS miss,
                 SUM(CASE WHEN type = 'SOG' THEN 1 ELSE 0 END) AS saves,
@@ -109,8 +111,10 @@ class DataProcessor:
                 SUM(CASE WHEN type = 'GOAL' THEN 1 ELSE 0 END) AS goals,
                 SUM(xG) AS xg
             FROM shot_data
+            GROUP BY team_id
             UNION ALL
             SELECT
+                team_id,
                 CASE
                     WHEN sit = 'EQ' THEN 'Even Strength'
                     WHEN sit = 'PP' THEN 'Power Play'
@@ -123,9 +127,10 @@ class DataProcessor:
                 SUM(CASE WHEN type = 'GOAL' THEN 1 ELSE 0 END) AS goals,
                 SUM(xG) AS xg
             FROM shot_data
-            GROUP BY shotType
+            GROUP BY team_id, shotType
             UNION ALL
             SELECT
+                team_id,
                 CASE
                     WHEN pos = 'BL' THEN 'Blue Line'
                     WHEN pos = 'LS' THEN 'Low Slot'
@@ -139,7 +144,7 @@ class DataProcessor:
                 SUM(CASE WHEN type = 'GOAL' THEN 1 ELSE 0 END) AS goals,
                 SUM(xG) AS xg
             FROM shot_data
-            GROUP BY shotType
+            GROUP BY team_id, shotType
         """,
 
         Tables.POWERPLAY_XG: f"""

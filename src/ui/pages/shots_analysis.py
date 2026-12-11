@@ -13,7 +13,7 @@ class ShotsAnalysis(Page):
     def get_title(self) -> str:
         return 'Shots Analysis (Non Empty Net Shots Only)'
 
-    
+
     def render(self) -> None:
         df_shot = self._display_data.get_shot_data()
         df_shot_breakdown = self._display_data.get_shot_breakdown()
@@ -35,7 +35,19 @@ class ShotsAnalysis(Page):
         # Apply filters
         if team_filter is not None:
             df_shot = df_shot[df_shot['team_id'] == team_filter]
-            #df_shot_breakdown = df_shot_breakdown[df_shot['team_id'] == team_filter]
+            df_shot_breakdown = df_shot_breakdown[df_shot_breakdown['team_id'] == team_filter].drop('team_id', axis=1)
+        else:
+            df_shot_breakdown = df_shot_breakdown.groupby('shotType', as_index=False, sort=False).agg(
+                shots=('shots', 'sum'),
+                miss=('miss', 'sum'),
+                saves=('saves', 'sum'),
+                posts=('posts', 'sum'),
+                goals=('goals', 'sum'),
+                xg=('xg', 'sum'),
+                goals_above_xg=('goals_above_xg', 'sum')
+            )
+            df_shot_breakdown['shooting_pct'] = 100 * df_shot_breakdown['goals'] / df_shot_breakdown['shots']
+            df_shot_breakdown['xg_per_100_shot'] = 100 * df_shot_breakdown['xg'] / df_shot_breakdown['shots']
 
         if situation_filter != '':
             df_shot = df_shot[df_shot['sit'] == situation_filter]        
@@ -102,17 +114,17 @@ class ShotsAnalysis(Page):
                 y_label='Expected Goals'
             )
 
-        # Shot breakdown table
-        left_col, right_col = st.columns([2, 1])
+        left_col, right_col = st.columns([4, 4])
 
         with left_col:
+            # Shot breakdown table
             column_config={
-                'shotType': st.column_config.TextColumn(label='Breakdown', width=150),
-                'shots': st.column_config.NumberColumn(label='Shots', width=100),
-                'miss': st.column_config.NumberColumn(label='Missed the Net', width=100),
-                'saves': st.column_config.NumberColumn(label='Saved', width=100),
-                'posts': st.column_config.NumberColumn(label='Hit the Posts', width=100),
-                'goals': st.column_config.NumberColumn(label='Goals Scored', width=100),
+                'shotType': st.column_config.TextColumn(label='Breakdown', width=100),
+                'shots': st.column_config.NumberColumn(label='Shots', width=60),
+                'miss': st.column_config.NumberColumn(label='Missed', width=60),
+                'saves': st.column_config.NumberColumn(label='Saved', width=60),
+                'posts': st.column_config.NumberColumn(label='Posts', width=60),
+                'goals': st.column_config.NumberColumn(label='Goals', width=60),
                 'xg': st.column_config.NumberColumn(label='Expected Goals', width=100),
                 'shooting_pct': st.column_config.NumberColumn(label='Shooting %', width=100),
                 'xg_per_100_shot': st.column_config.NumberColumn(label='xG / 100 Shots', width=100),
@@ -120,3 +132,8 @@ class ShotsAnalysis(Page):
             }
             st.markdown('<h5>Shots Breakdown</h5>', unsafe_allow_html=True)
             components.dataframe(df_shot_breakdown, column_config=column_config)
+
+        with right_col:
+            df_bar_chart = df_shot_breakdown[df_shot_breakdown['shotType'].isin(['Blue Line', 'Low Slot', 'High Slot'])]
+            st.markdown('<h5 style="text-align: center;">Expected Goals per 100 Shots</h5>', unsafe_allow_html=True)
+            components.bar_chart(df_bar_chart['shotType'], df_bar_chart['xg_per_100_shot'])

@@ -31,6 +31,7 @@ class DisplayData:
     def get_shot_breakdown(_self) -> pd.DataFrame:
         query = f"""
             SELECT
+                team_id,
                 shotType,
                 shots,
                 miss,
@@ -38,9 +39,9 @@ class DisplayData:
                 posts,
                 goals,
                 xg,
+                goals-xg AS goals_above_xg,
                 100.0 * goals / NULLIF(shots, 0) AS shooting_pct,
-                100.0 * xg / NULLIF(shots, 0) AS xg_per_100_shot,
-                goals-xg AS goals_above_xg
+                100.0 * xg / NULLIF(shots, 0) AS xg_per_100_shot
             FROM {Tables.SHOTS_BREAKDOWN}
         """
         return _self._df_store.load_data(query)

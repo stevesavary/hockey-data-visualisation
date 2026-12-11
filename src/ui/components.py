@@ -1,4 +1,3 @@
-from matplotlib.patches import Patch
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -23,7 +22,7 @@ def situation_filter(key: str) -> str:
         'Total': '',
         'Even Strength': 'EQ',
         'Power Play': 'PP',
-        'Short Handed': 'PK'
+        'Shorthanded': 'PK'
     }
     selected_situation = st.segmented_control(
         'Situation Selection',
@@ -252,5 +251,13 @@ def histogram(data: list[pd.DataFrame], bins: list[float], labels: list[str], x_
     ax.set_xlabel(x_label)
     ax.set_ylabel(y_label)
     ax.legend()
+
+    st.pyplot(fig)
+
+
+def bar_chart(categ: pd.Series, values: pd.Series) -> None:
+    fig, ax = plt.subplots(figsize=(6, 4))
+
+    ax.bar(categ, values)
 
     st.pyplot(fig)

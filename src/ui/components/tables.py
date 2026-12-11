@@ -1,0 +1,46 @@
+from typing import TYPE_CHECKING
+import streamlit as st
+
+if TYPE_CHECKING:
+    import pandas as pd
+
+from .filters import dropdown_filter
+
+
+def dataframe(df: pd.DataFrame, column_config: dict | None=None) -> None:
+    format_dict = {
+        col: '{:,.2f}'
+        for col in df.select_dtypes(include='float').columns
+    }
+
+    st.dataframe(
+        df.style.format(format_dict),  # type: ignore
+        height='content',
+        hide_index=True,
+        column_config=column_config, width=1100
+    )    
+
+
+def player_dataframe(df: pd.DataFrame, key:str, column_config: dict | None=None) -> None:
+    format_dict = {
+        col: '{:,.2f}'
+        for col in df.select_dtypes(include='float').columns
+    }
+
+    position_filter_options = {
+        'Forwards': 'F',
+        'Defensemen': 'D',
+        'Goaltenders': 'G',
+    }
+    position_filter = dropdown_filter(position_filter_options, 'All Positions', 150, key)
+
+    if position_filter is not None:
+        df = df[df['position'] == position_filter]    
+
+    st.dataframe(
+        df.style.format(format_dict),  # type: ignore
+        height=600,
+        width=600,
+        hide_index=True,
+        column_config=column_config
+    ) 

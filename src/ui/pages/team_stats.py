@@ -18,7 +18,7 @@ class TeamStats(Page):
         main_col, right_pad = st.columns([4, 2])
 
         with main_col:
-            st.markdown('<h5 style="text-align: center;">Expected Goals For vs Against</h5>', unsafe_allow_html=True)
+            st.markdown('<h5 style="text-align: center;">Expected Goals For vs Expected Goals Against</h5>', unsafe_allow_html=True)
             df_plot_data = df_team_stats[['gp', 'xgf', 'xga', 'short_name']]
             df_plot_data['xgf'] = df_plot_data['xgf'] / df_plot_data['gp']
             df_plot_data['xga'] = df_plot_data['xga'] / df_plot_data['gp']
@@ -42,7 +42,7 @@ class TeamStats(Page):
                 'xdiff': 'xGD',
                 'diffvsx': 'GD-xGD',
             }
-            st.markdown('<h6>Teams Statistics</h6>', unsafe_allow_html=True)
+            st.markdown('<h6>Actual Goals vs Expected Goals</h6>', unsafe_allow_html=True)
             components.dataframe(df_team_stats.drop(columns=['team_id', 'short_name']), column_config=column_config)
             st.text('GF: Goals For\txGF: Expected Goals For\tGA: Goals Against\txGA: Expected Goals Against\nGD: Goal Difference\txGF: Expected Goal Difference')
 

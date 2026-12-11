@@ -1,5 +1,5 @@
+from typing import TYPE_CHECKING
 import streamlit as st
-import pandas as pd
 import numpy as np
 from dataclasses import dataclass
 import math
@@ -8,6 +8,9 @@ from matplotlib.offsetbox import OffsetImage, AnnotationBbox
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.ticker import MaxNLocator
 
+if TYPE_CHECKING:
+    import pandas as pd
+    
 
 @dataclass
 class PlotBounds:
@@ -15,79 +18,6 @@ class PlotBounds:
     right: float
     bottom: float
     top: float
-
-
-def situation_filter(key: str) -> str:
-    situation_filters = {
-        'Total': '',
-        'Even Strength': 'EQ',
-        'Power Play': 'PP',
-        'Shorthanded': 'PK'
-    }
-    selected_situation = st.segmented_control(
-        'Situation Selection',
-        options=list(situation_filters.keys()),
-        default='Total',
-        required=True,
-        label_visibility='collapsed',
-        key=f'sb_sit_{key}'
-    )
-    return situation_filters[selected_situation]
-
-
-def dropdown_filter(options: dict, all_label: str | None, width: int, key: str) -> str | None:
-    if all_label is not None:
-        options = {
-            all_label: None,
-            **options
-        }
-    filter_value = st.selectbox(
-        label='Filter',
-        options=list(options.keys()),
-        width=width,
-        label_visibility='collapsed',
-        key=f'sb_sit_{key}'
-    )
-    return options[filter_value]
-
-
-def dataframe(df: pd.DataFrame, column_config: dict | None=None) -> None:
-    format_dict = {
-        col: '{:,.2f}'
-        for col in df.select_dtypes(include='float').columns
-    }
-
-    st.dataframe(
-        df.style.format(format_dict),  # type: ignore
-        height='content',
-        hide_index=True,
-        column_config=column_config, width=1100
-    )    
-
-
-def player_dataframe(df: pd.DataFrame, key:str, column_config: dict | None=None) -> None:
-    format_dict = {
-        col: '{:,.2f}'
-        for col in df.select_dtypes(include='float').columns
-    }
-
-    position_filter_options = {
-        'Forwards': 'F',
-        'Defensemen': 'D',
-        'Goaltenders': 'G',
-    }
-    position_filter = dropdown_filter(position_filter_options, 'All Positions', 150, key)
-
-    if position_filter is not None:
-        df = df[df['position'] == position_filter]    
-
-    st.dataframe(
-        df.style.format(format_dict),  # type: ignore
-        height=600,
-        width=600,
-        hide_index=True,
-        column_config=column_config
-    )         
 
 
 def team_scatterplot(plot_data: list[dict], x_label: str='', y_label: str='') -> None:

@@ -1,4 +1,5 @@
 from typing import TYPE_CHECKING
+from matplotlib.figure import Figure
 import streamlit as st
 import numpy as np
 from dataclasses import dataclass
@@ -20,7 +21,7 @@ class PlotBounds:
     top: float
 
 
-def team_scatterplot(x: pd.Series, y: pd.Series, img: pd.Series, x_label: str='', y_label: str='') -> None:
+def team_scatterplot(x: pd.Series, y: pd.Series, img: pd.Series, x_label: str='', y_label: str='') -> Figure:
     fig, ax = plt.subplots(figsize=(6, 4), dpi=100)
 
     for x_coord, y_coord, image in zip(x, y, img):
@@ -42,7 +43,7 @@ def team_scatterplot(x: pd.Series, y: pd.Series, img: pd.Series, x_label: str=''
     ax.tick_params(labelsize=8)
 
     plt.tight_layout()
-    st.pyplot(fig, width='stretch')
+    return fig
 
 
 def player_scatterplot(x: pd.Series, y: pd.Series, labels: pd.Series, x_label: str='', y_label: str='') -> None:
@@ -193,7 +194,7 @@ def bar_chart(categ: pd.Series, values: pd.Series) -> None:
     st.pyplot(fig)
 
 
-def horizontal_bar_chart(categ: pd.Series, values: pd.Series) -> None:
+def horizontal_bar_chart(categ: pd.Series, values: pd.Series) -> Figure:
     fig, ax = plt.subplots(figsize=(6, 4))
 
     colors = ['#2ECC71' if v > 0 else '#E74C3C' for v in values]
@@ -211,10 +212,10 @@ def horizontal_bar_chart(categ: pd.Series, values: pd.Series) -> None:
              ax.text(1, y, f'{width:.1f}',va='center', ha='left')         
 
     plt.tight_layout()
-    st.pyplot(fig)
+    return fig
 
 
-def connected_dot_plot(categ: pd.Series, data_1: pd.Series, data_2: pd.Series, data_1_legend: str, data_2_legend: str) -> None:
+def connected_dot_plot(categ: pd.Series, data_1: pd.Series, data_2: pd.Series, data_1_legend: str, data_2_legend: str) -> Figure:
     fig, ax = plt.subplots(figsize=(6, 4))
 
     for name, value_1, value_2 in zip(categ, data_1, data_2):
@@ -255,4 +256,4 @@ def connected_dot_plot(categ: pd.Series, data_1: pd.Series, data_2: pd.Series, d
     )
 
     plt.tight_layout()
-    st.pyplot(fig)
+    return fig

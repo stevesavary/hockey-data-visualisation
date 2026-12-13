@@ -17,7 +17,8 @@ def dataframe(df: pd.DataFrame, column_config: dict | None=None) -> None:
         df.style.format(format_dict),  # type: ignore
         height='content',
         hide_index=True,
-        column_config=column_config, width=1100
+        column_config=column_config,
+        width=1100
     )    
 
 

@@ -54,7 +54,9 @@ class DisplayData:
                 team_id, name, short_name, gp, sf, 
                 gf, xgf, gf-xgf AS gfvsx,
                 ga, xga, ga-xga AS gavsx,
-                gf-ga AS diff, xgf-xga AS xdiff, (gf-ga)-(xgf-xga) AS diffvsx
+                gf-ga AS diff, xgf-xga AS xdiff, (gf-ga)-(xgf-xga) AS diffvsx,
+                xgf/gp AS xgf_per_game, xga/gp AS xga_per_game,
+                sf/gp AS shot_per_game, 100*xgf/sf AS xg_per_shot
             FROM {Tables.TEAM_STATS}
             ORDER BY name
         """

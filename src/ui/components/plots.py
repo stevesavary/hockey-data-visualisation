@@ -1,6 +1,5 @@
 from typing import TYPE_CHECKING
 from matplotlib.figure import Figure
-import streamlit as st
 import numpy as np
 from dataclasses import dataclass
 import matplotlib.pyplot as plt
@@ -46,7 +45,7 @@ def team_scatterplot(x: pd.Series, y: pd.Series, img: pd.Series, x_label: str=''
     return fig
 
 
-def player_scatterplot(x: pd.Series, y: pd.Series, labels: pd.Series, x_label: str='', y_label: str='') -> None:
+def player_scatterplot(x: pd.Series, y: pd.Series, labels: pd.Series, x_label: str='', y_label: str='') -> Figure:
     fig, ax = plt.subplots(figsize=(6, 4))
 
     ax.scatter(x, y, color="blue", alpha=0.6, marker='.')
@@ -78,7 +77,7 @@ def player_scatterplot(x: pd.Series, y: pd.Series, labels: pd.Series, x_label: s
     ax.set_xlabel(x_label)
     ax.set_ylabel(y_label)
 
-    st.pyplot(fig)
+    return fig
 
 
 def shot_scatterplot(x: pd.Series, y: pd.Series, colors: pd.Series, x_label: str='', y_label: str='') -> Figure:

@@ -22,21 +22,24 @@ def dataframe(df: pd.DataFrame, column_config: dict | None=None) -> None:
     )    
 
 
-def player_dataframe(df: pd.DataFrame, key:str, column_config: dict | None=None) -> None:
+def player_dataframe(df: pd.DataFrame, fields: list[str], key:str, column_config: dict | None=None) -> None:
     format_dict = {
         col: '{:,.2f}'
         for col in df.select_dtypes(include='float').columns
     }
 
-    position_filter_options = {
-        'Forwards': 'F',
-        'Defensemen': 'D',
-        'Goaltenders': 'G',
-    }
-    position_filter = dropdown_filter(position_filter_options, 'All Positions', 150, key)
+    df = df[fields]
 
-    if position_filter is not None:
-        df = df[df['position'] == position_filter]    
+    if 'position' in fields:
+        position_filter_options = {
+            'Forwards': 'F',
+            'Defensemen': 'D',
+            'Goaltenders': 'G',
+        }
+        position_filter = dropdown_filter(position_filter_options, 'All Positions', 150, key)
+
+        if position_filter is not None:
+            df = df[df['position'] == position_filter]    
 
     st.dataframe(
         df.style.format(format_dict),  # type: ignore

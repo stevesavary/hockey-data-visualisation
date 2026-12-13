@@ -16,6 +16,19 @@ class Page(ABC):
     def get_title(self) -> str:
         pass
 
-    @abstractmethod
     def render(self) -> None:
+        self.get_data()
+        self.get_components()
+        self.render_layout()
+
+    @abstractmethod
+    def get_data(self) -> None:
+        pass
+
+    @abstractmethod
+    def get_components(self) -> None:
+        pass
+
+    @abstractmethod
+    def render_layout(self) -> None:
         pass

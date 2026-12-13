@@ -12,12 +12,6 @@ class PlayerStats(Page):
         return 'Player Statistics'
 
 
-    def render(self) -> None:
-        self.get_data()
-        self.get_components()
-        self.render_layout()
-
-
     def get_data(self) -> None:
         self.df_player_xg = self._display_data.get_player_data()
 

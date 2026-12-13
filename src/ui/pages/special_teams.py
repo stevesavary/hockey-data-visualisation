@@ -12,12 +12,6 @@ class SpecialTeams(Page):
         return 'Special Teams'
 
 
-    def render(self) -> None:
-        self.get_data()
-        self.get_components()
-        self.render_layout()
-
-
     def get_data(self) -> None:
         time_formatter = lambda x: f'{int(x) // 60:02d}:{int(x) % 60:02d}'
 

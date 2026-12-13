@@ -12,12 +12,6 @@ class TeamStats(Page):
         return 'Team Statistics'
 
 
-    def render(self) -> None:
-        self.get_data()
-        self.get_components()
-        self.render_layout()
-
-
     def get_data(self) -> None:
         df_team_stats = self._display_data.get_team_data()
         self.df_xg_standing = self._display_data.get_xg_standing()

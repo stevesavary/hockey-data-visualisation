@@ -1,9 +1,9 @@
 import streamlit as st
 
 
-def situation_filter(key: str) -> str:
+def situation_filter(key: str) -> str | None:
     situation_filters = {
-        'Total': '',
+        'Total': None,
         'Even Strength': 'EQ',
         'Power Play': 'PP',
         'Shorthanded': 'PK'

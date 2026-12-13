@@ -1,3 +1,4 @@
+from typing import TYPE_CHECKING
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -5,39 +6,82 @@ import numpy as np
 from .page import Page
 from .. import components
 
+if TYPE_CHECKING:
+    from display_queries import DisplayData
+
 
 """
 Page that displays shot analysis
 """
 class ShotsAnalysis(Page):
+    PLOT_BOUND = components.PlotBounds(left=0, right=30, bottom=0, top=24)
+
     def get_title(self) -> str:
         return 'Shots Analysis (Non Empty Net Shots Only)'
 
 
     def render(self) -> None:
-        df_shot = self._display_data.get_shot_data()
-        df_shot_breakdown = self._display_data.get_shot_breakdown()
+        self.get_data()
+        self.render_filters()
+        self.get_components()
+        self.render_layout()
 
-        left_filter, right_filter = st.columns([1,7])
 
-        with left_filter:
-            # Team filter
-            df_team = self._display_data.get_team_data()
-            team_dict = df_team.set_index('name')['team_id'].to_dict()
-            team_filter = components.dropdown_filter(team_dict, 'All Teams', 150, 'team_filter')
+    def get_data(self) -> None:
+        self.team_dict = self._display_data.get_team_data().set_index('name')['team_id'].to_dict()
 
-        with right_filter:
-            # Situation filter
-            situation_filter = components.situation_filter('heat_map')
+        self.df_shot = self._display_data.get_shot_data()
+        self.df_shot['scatterplot_color'] = np.where(self.df_shot['type']=='GOAL', 'red', 'blue')
+        self.df_shot_off_zone = self.df_shot[self.df_shot['posY'] <= self.PLOT_BOUND.top]
 
-        st.write('')
+        self.df_shot_breakdown = self._display_data.get_shot_breakdown()
+        self.df_bar_chart = self.df_shot_breakdown[self.df_shot_breakdown['shotType'].isin(['Blue Line', 'Low Slot', 'High Slot'])]
 
-        # Apply filters
+
+    def get_components(self) -> None:
+        self.shots_heat_map = components.heat_map(
+            x=self.df_shot_off_zone['posX'], 
+            y=self.df_shot_off_zone['posY'], 
+            weights=pd.Series(1, index=self.df_shot_off_zone.index),
+            plot_bound=self.PLOT_BOUND,
+            show_average=False
+        )
+        self.xg_heat_map = components.heat_map(
+            x=self.df_shot_off_zone['posX'], 
+            y=self.df_shot_off_zone['posY'], 
+            weights=self.df_shot_off_zone['xg'],
+            plot_bound=self.PLOT_BOUND,
+            show_average=True
+        )
+        df_non_goals = self.df_shot.loc[self.df_shot['type'] != 'GOAL', 'xg']
+        df_goals = self.df_shot.loc[self.df_shot['type'] == 'GOAL', 'xg']
+        self.xg_historgram = components.histogram(
+            data=[df_non_goals, df_goals], 
+            bins=np.arange(0, 0.5, 0.025).tolist(), 
+            labels=['Non Goals', 'Goals'],
+            x_label='Expected Goals',
+            y_label='Shots'
+        )
+        self.distance_scatterplot = components.shot_scatterplot(
+            x=self.df_shot_off_zone['distance'], 
+            y=self.df_shot_off_zone['xg'],
+            colors=self.df_shot_off_zone['scatterplot_color'],
+            x_label='Shot Distance',
+            y_label='Expected Goals'
+        )
+        self.xg_bar_chart = components.bar_chart(
+            self.df_bar_chart['shotType'], 
+            self.df_bar_chart['xg_per_100_shot']
+        )
+
+
+    def apply_filter(self, team_filter: str | None, situation_filter: str | None) -> None:
         if team_filter is not None:
-            df_shot = df_shot[df_shot['team_id'] == team_filter]
-            df_shot_breakdown = df_shot_breakdown[df_shot_breakdown['team_id'] == team_filter].drop('team_id', axis=1)
+            self.df_shot_off_zone = self.df_shot_off_zone[self.df_shot_off_zone['team_id'] == team_filter]
+            self.df_shot = self.df_shot[self.df_shot['team_id'] == team_filter]
+            self.df_shot_breakdown = self.df_shot_breakdown[self.df_shot_breakdown['team_id'] == team_filter].drop('team_id', axis=1)
         else:
-            df_shot_breakdown = df_shot_breakdown.groupby('shotType', as_index=False, sort=False).agg(
+            self.df_shot_breakdown = self.df_shot_breakdown.groupby('shotType', as_index=False, sort=False).agg(
                 shots=('shots', 'sum'),
                 miss=('miss', 'sum'),
                 saves=('saves', 'sum'),
@@ -46,39 +90,41 @@ class ShotsAnalysis(Page):
                 xg=('xg', 'sum'),
                 goals_above_xg=('goals_above_xg', 'sum')
             )
-            df_shot_breakdown['shooting_pct'] = 100 * df_shot_breakdown['goals'] / df_shot_breakdown['shots']
-            df_shot_breakdown['xg_per_100_shot'] = 100 * df_shot_breakdown['xg'] / df_shot_breakdown['shots']
+            self.df_shot_breakdown['shooting_pct'] = 100 * self.df_shot_breakdown['goals'] / self.df_shot_breakdown['shots']
+            self.df_shot_breakdown['xg_per_100_shot'] = 100 * self.df_shot_breakdown['xg'] / self.df_shot_breakdown['shots']
 
-        if situation_filter != '':
-            df_shot = df_shot[df_shot['sit'] == situation_filter]        
+        if situation_filter is not None:
+            self.df_shot = self.df_shot[self.df_shot['sit'] == situation_filter]
+            self.df_shot_off_zone = self.df_shot_off_zone[self.df_shot_off_zone['sit'] == situation_filter]  
 
-        # Shot heat maps
-        plot_bound = components.PlotBounds(
-            left=0, right=30, bottom=0, top=24
-        )
-        df_shot_off_zone = df_shot[df_shot['posY'] <= plot_bound.top]
 
+    def render_filters(self) -> None:
+        left_filter, right_filter = st.columns([1,7])
+
+        with left_filter:
+            # Team filter
+            team_filter = components.dropdown_filter(self.team_dict, 'All Teams', 150, 'team_filter')
+
+        with right_filter:
+            # Situation filter
+            situation_filter = components.situation_filter('heat_map')
+
+        st.write('')
+        self.apply_filter(team_filter, situation_filter)
+
+
+    def render_layout(self) -> None:
         left_col, right_col = st.columns([1, 1], gap='large')
 
         with left_col:
+            # Shots heat map
             st.markdown('<h5 style="text-align: center;">Shots Heat Map</h5>', unsafe_allow_html=True)
-            components.heat_map(
-                x=df_shot_off_zone['posX'], 
-                y=df_shot_off_zone['posY'], 
-                weights=pd.Series(1, index=df_shot_off_zone.index),
-                plot_bound=plot_bound,
-                show_average=False
-            )
+            st.pyplot(self.shots_heat_map)
 
         with right_col:
+            # xG heat map
             st.markdown('<h5 style="text-align: center;">Expected Goals per Shot Heat Map</h5>', unsafe_allow_html=True)
-            components.heat_map(
-                x=df_shot_off_zone['posX'], 
-                y=df_shot_off_zone['posY'], 
-                weights=df_shot_off_zone['xg'],
-                plot_bound=plot_bound,
-                show_average=True
-            )
+            st.pyplot(self.xg_heat_map)
 
         st.write('')
 
@@ -87,32 +133,12 @@ class ShotsAnalysis(Page):
         with left_col:
             # xG distribution histogram
             st.markdown('<h5 style="text-align: center;">Expected Goals Distribution</h5>', unsafe_allow_html=True)
-
-            bins = np.arange(0, 0.5, 0.025).tolist()
-            df_non_goals = df_shot.loc[df_shot['type'] != 'GOAL', 'xg']
-            df_goals = df_shot.loc[df_shot['type'] == 'GOAL', 'xg']
-            hist_data = [df_non_goals, df_goals]
-            components.histogram(
-                hist_data, 
-                bins, 
-                labels=['Non Goals', 'Goals'],
-                x_label='Expected Goals',
-                y_label='Shots'
-            )
+            st.pyplot(self.xg_historgram)
 
         with right_col:
             # Shot distance vs xG scatter plot
             st.markdown('<h5 style="text-align: center;">Distance vs Expected Goals</h5>', unsafe_allow_html=True)
-
-            df_shot_off_zone['color'] = np.where(df_shot_off_zone['type']=='GOAL', 'red', 'blue')
-
-            components.shot_scatterplot(
-                x=df_shot_off_zone['distance'], 
-                y=df_shot_off_zone['xg'],
-                colors=df_shot_off_zone['color'],
-                x_label='Shot Distance',
-                y_label='Expected Goals'
-            )
+            st.pyplot(self.distance_scatterplot)
 
         left_col, right_col = st.columns([4, 4])
 
@@ -131,9 +157,8 @@ class ShotsAnalysis(Page):
                 'goals_above_xg': st.column_config.NumberColumn(label='G above xG', width=100),
             }
             st.markdown('<h5>Shots Breakdown</h5>', unsafe_allow_html=True)
-            components.dataframe(df_shot_breakdown, column_config=column_config)
+            components.dataframe(self.df_shot_breakdown, column_config=column_config)
 
         with right_col:
-            df_bar_chart = df_shot_breakdown[df_shot_breakdown['shotType'].isin(['Blue Line', 'Low Slot', 'High Slot'])]
             st.markdown('<h5 style="text-align: center;">Expected Goals per 100 Shots</h5>', unsafe_allow_html=True)
-            components.bar_chart(df_bar_chart['shotType'], df_bar_chart['xg_per_100_shot'])
+            st.pyplot(self.xg_bar_chart)

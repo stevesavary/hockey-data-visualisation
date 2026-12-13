@@ -81,7 +81,7 @@ def player_scatterplot(x: pd.Series, y: pd.Series, labels: pd.Series, x_label: s
     st.pyplot(fig)
 
 
-def shot_scatterplot(x: pd.Series, y: pd.Series, colors: pd.Series, x_label: str='', y_label: str='') -> None:
+def shot_scatterplot(x: pd.Series, y: pd.Series, colors: pd.Series, x_label: str='', y_label: str='') -> Figure:
     fig, ax = plt.subplots(figsize=(6, 4))
 
     ax.scatter(x, y, color=colors, alpha=0.6, marker='.')
@@ -92,10 +92,10 @@ def shot_scatterplot(x: pd.Series, y: pd.Series, colors: pd.Series, x_label: str
     ax.set_ylabel(y_label)
 
     plt.tight_layout()
-    st.pyplot(fig)
+    return fig
 
 
-def heat_map(x: pd.Series, y: pd.Series, weights: pd.Series, plot_bound: PlotBounds, show_average: bool=False) -> None:
+def heat_map(x: pd.Series, y: pd.Series, weights: pd.Series, plot_bound: PlotBounds, show_average: bool=False) -> Figure:
     x_size = (plot_bound.right - plot_bound.left) / 5
     y_size = (plot_bound.top - plot_bound.bottom) / 5
     fig, ax = plt.subplots(figsize=(x_size, y_size))
@@ -162,10 +162,10 @@ def heat_map(x: pd.Series, y: pd.Series, weights: pd.Series, plot_bound: PlotBou
     ax.set_yticks([])
 
     plt.tight_layout()
-    st.pyplot(fig)
+    return fig
 
 
-def histogram(data: list[pd.DataFrame], bins: list[float], labels: list[str], x_label: str='', y_label: str='') -> None:
+def histogram(data: list[pd.Series], bins: list[float], labels: list[str], x_label: str='', y_label: str='') -> Figure:
     fig, ax = plt.subplots(figsize=(6, 4))
     
     ax.hist(
@@ -181,17 +181,17 @@ def histogram(data: list[pd.DataFrame], bins: list[float], labels: list[str], x_
     ax.legend()
 
     plt.tight_layout()
-    st.pyplot(fig)
+    return fig
 
 
-def bar_chart(categ: pd.Series, values: pd.Series) -> None:
+def bar_chart(categ: pd.Series, values: pd.Series) -> Figure:
     fig, ax = plt.subplots(figsize=(6, 4))
 
     ax.bar(categ, values)
     ax.set_facecolor('#F1DDC6')
 
     plt.tight_layout()
-    st.pyplot(fig)
+    return fig
 
 
 def horizontal_bar_chart(categ: pd.Series, values: pd.Series) -> Figure:

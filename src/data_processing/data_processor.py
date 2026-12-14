@@ -70,16 +70,39 @@ class DataProcessor:
                 {Tables.RAW_PLAYER}.first_name, 
                 {Tables.RAW_PLAYER}.last_name, 
                 {Tables.RAW_PLAYER}.position,
-                COUNT(CASE WHEN {Tables.PROCESSED_SHOT}.type='GOAL' THEN 1 END) AS g,
-                COUNT(CASE WHEN {Tables.PROCESSED_SHOT}.type='GOAL' AND {Tables.PROCESSED_SHOT}.sit='EQ' THEN 1 END) AS esg,
-                COUNT(CASE WHEN {Tables.PROCESSED_SHOT}.type='GOAL' AND {Tables.PROCESSED_SHOT}.sit='PP' THEN 1 END) AS ppg,
-                COUNT(CASE WHEN {Tables.PROCESSED_SHOT}.type='GOAL' AND {Tables.PROCESSED_SHOT}.sit='PK' THEN 1 END) AS shg,
-                SUM(xG) AS xg,
-                SUM(CASE WHEN {Tables.PROCESSED_SHOT}.sit='EQ' THEN xG END) AS esxg,
-                SUM(CASE WHEN {Tables.PROCESSED_SHOT}.sit='PP' THEN xG END) AS ppxg,
-                SUM(CASE WHEN {Tables.PROCESSED_SHOT}.sit='PK' THEN xG END) AS shxg
-            FROM {Tables.RAW_PLAYER} INNER JOIN {Tables.PROCESSED_SHOT} ON {Tables.RAW_PLAYER}.player_id={Tables.PROCESSED_SHOT}.player_id 
-            GROUP BY {Tables.RAW_PLAYER}.player_id
+                shot_stats.g,
+                shot_stats.esg,
+                shot_stats.ppg,
+                shot_stats.shg,
+                shot_stats.xg,
+                shot_stats.esxg,
+                shot_stats.ppxg,
+                shot_stats.shxg,
+                shot_stats.shots,
+                games.gp
+            FROM {Tables.RAW_PLAYER} 
+            INNER JOIN (
+                SELECT 
+                    player_id, 
+                    COUNT(CASE WHEN type='GOAL' THEN 1 END) AS g,
+                    COUNT(CASE WHEN type='GOAL' AND sit='EQ' THEN 1 END) AS esg,
+                    COUNT(CASE WHEN type='GOAL' AND sit='PP' THEN 1 END) AS ppg,
+                    COUNT(CASE WHEN type='GOAL' AND sit='PK' THEN 1 END) AS shg,
+                    SUM(xG) AS xg,
+                    SUM(CASE WHEN sit='EQ' THEN xG END) AS esxg,
+                    SUM(CASE WHEN sit='PP' THEN xG END) AS ppxg,
+                    SUM(CASE WHEN sit='PK' THEN xG END) AS shxg,
+                    COUNT(*) AS shots
+                FROM {Tables.PROCESSED_SHOT}
+                GROUP BY player_id
+            ) shot_stats ON {Tables.RAW_PLAYER}.player_id=shot_stats.player_id
+            INNER JOIN (
+                SELECT
+                    player_id,
+                    COUNT(*) AS gp
+                FROM {Tables.RAW_LINEUP}
+                GROUP BY player_id
+            ) games ON {Tables.RAW_PLAYER}.player_id=games.player_id
         """,
 
         Tables.XG_STANDINGS: f"""

@@ -81,13 +81,15 @@ class DisplayData:
         query = f"""
             SELECT 
                 first_name || " " || last_name AS name, position,
-                g, xg, g-xg AS diff,
+                shots, gp, g, xg, g-xg AS diff,
                 esg, esxg, esg-esxg AS esdiff,
                 ppg, ppxg, ppg-ppxg AS ppdiff,
                 shg, shxg, shg-shxg AS shdiff,
                 COALESCE(100*esxg / NULLIF(xg, 0), 0) AS espct,
                 COALESCE(100*ppxg / NULLIF(xg, 0), 0) AS pppct,
-                COALESCE(100*shxg / NULLIF(xg, 0), 0) AS shpct
+                COALESCE(100*shxg / NULLIF(xg, 0), 0) AS shpct,
+                CAST(shots AS FLOAT)/gp AS shots_per_game,
+                100*xg/shots AS xg_per_shot
             FROM {Tables.PLAYER_STATS}
             ORDER BY diff DESC
         """

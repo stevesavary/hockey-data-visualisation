@@ -68,13 +68,14 @@ class PlayerStats(Page):
             column_config={
                 'name': st.column_config.TextColumn(label='Player', width=200),
                 'position': st.column_config.TextColumn(label='Position', width=100),
+                'gp': st.column_config.TextColumn(label='Games', width=100),
                 situation_fields[0]: st.column_config.NumberColumn(label='Actual Goals', width=100),
                 situation_fields[1]: st.column_config.NumberColumn(label='Expected Goals', width=100),
                 situation_fields[2]: st.column_config.NumberColumn(label='G-xG', width=100),
             }
             components.player_dataframe(
                 df=self.df_player_xg,
-                fields=['name', 'position'] + situation_fields,
+                fields=['name', 'position', 'gp'] + situation_fields,
                 key='xgtot', 
                 column_config=column_config
             )

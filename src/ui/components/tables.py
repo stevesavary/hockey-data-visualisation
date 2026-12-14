@@ -29,6 +29,7 @@ def player_dataframe(df: pd.DataFrame, fields: list[str], key:str, column_config
     }
 
     df = df[fields]
+    width = sum(col['width'] for col in column_config.values()) if column_config is not None else 600
 
     if 'position' in fields:
         position_filter_options = {
@@ -44,7 +45,7 @@ def player_dataframe(df: pd.DataFrame, fields: list[str], key:str, column_config
     st.dataframe(
         df.style.format(format_dict),  # type: ignore
         height=600,
-        width=600,
+        width=width,
         hide_index=True,
         column_config=column_config
     ) 

@@ -17,12 +17,21 @@ class PlayerStats(Page):
 
 
     def get_components(self) -> None:
-        self.player_scatterplot = components.player_scatterplot(
-            self.df_player_xg['xg'], 
-            self.df_player_xg['g'], 
-            self.df_player_xg['name'],
+        self.g_vs_xg_scatterplot = components.player_scatterplot(
+            x=self.df_player_xg['xg'], 
+            y=self.df_player_xg['g'], 
+            labels=self.df_player_xg['name'],
+            show_x_y_line=True,
             x_label='Expected Goals', 
             y_label='Actual Goals'
+        )
+        self.s_vs_xg_scatterplot = components.player_scatterplot(
+            x=self.df_player_xg['shots_per_game'], 
+            y=self.df_player_xg['xg_per_shot'], 
+            labels=self.df_player_xg['name'],
+            show_x_y_line=False,
+            x_label='Shots per Game', 
+            y_label='Expected Goals per 100 shots'
         )
 
 
@@ -38,11 +47,17 @@ class PlayerStats(Page):
 
     
     def render_layout(self) -> None:
-        main_col, right_pad = st.columns([4, 2])
+        left_col, right_col = st.columns([1, 1])
 
-        with main_col:
+        with left_col:
+            # Actual Goals vs Expected Goals Scatter Plot
             st.markdown('<h5 style="text-align: center;">Actual Goals vs Expected Goals for Every Player</h5>', unsafe_allow_html=True)
-            st.pyplot(self.player_scatterplot)
+            st.pyplot(self.g_vs_xg_scatterplot)
+
+        with right_col:
+            # Shots vs xG Scatter Plot
+            st.markdown('<h5 style="text-align: center;">Shots per Game vs Expected Goals per 100 Shot</h5>', unsafe_allow_html=True)
+            st.pyplot(self.s_vs_xg_scatterplot)
 
         left_col, right_col = st.columns([1, 1], gap='large')
 

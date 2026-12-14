@@ -45,20 +45,25 @@ def team_scatterplot(x: pd.Series, y: pd.Series, img: pd.Series, x_label: str=''
     return fig
 
 
-def player_scatterplot(x: pd.Series, y: pd.Series, labels: pd.Series, x_label: str='', y_label: str='') -> Figure:
+def player_scatterplot(x: pd.Series, y: pd.Series, labels: pd.Series, show_x_y_line: bool, x_label: str='', y_label: str='') -> Figure:
     fig, ax = plt.subplots(figsize=(6, 4))
 
     ax.scatter(x, y, color="blue", alpha=0.6, marker='.')
 
     # Add label to points that are either
-    # - Top 5 in actual goals
-    # - Top 5 in expected goals
-    # - Among the 20 players the furthest away from the G=xG line
+    # - Top 8 in x
+    # - Top 8 in y
+    # - Among the 15 players the furthest away from the x=y line, corrected to account for their ranges
+    # - Among the top 10 players in x*y, corrected to account for their range (to show the top right corner data points)
+    x_range = x.max() - x.min()
+    y_range = y.max() - y.min()
+    range_ratio = y_range / x_range
     points_to_label = set()
-    deviation = np.abs(np.array(y) - np.array(x))
-    points_to_label.update(np.argsort(deviation)[-20:])
-    points_to_label.update(np.argsort(x)[-5:])
-    points_to_label.update(np.argsort(y)[-5:])
+    deviation = np.abs(np.array(y) - np.array(x)*range_ratio)
+    points_to_label.update(np.argsort(deviation)[-15:])
+    points_to_label.update(np.argsort(x)[-8:])
+    points_to_label.update(np.argsort(y)[-8:])
+    points_to_label.update(np.argsort((x/x_range)*(y/y_range))[-10:])
 
     for index in points_to_label:
         ax.annotate(
@@ -68,8 +73,9 @@ def player_scatterplot(x: pd.Series, y: pd.Series, labels: pd.Series, x_label: s
             textcoords='offset points', rotation=45
         )
 
-    ax.plot([0, max(x)], [0, max(x)],
-         linestyle='--', linewidth=1, alpha=0.7)
+    if show_x_y_line:
+        ax.plot([0, max(x)], [0, max(x)],
+            linestyle='--', linewidth=1, alpha=0.7)
         
     ax.set_facecolor('#F1DDC6')
     ax.yaxis.set_major_locator(MaxNLocator(integer=True))
@@ -94,7 +100,7 @@ def shot_scatterplot(x: pd.Series, y: pd.Series, colors: pd.Series, x_label: str
     return fig
 
 
-def heat_map(x: pd.Series, y: pd.Series, weights: pd.Series, plot_bound: PlotBounds, show_average: bool=False) -> Figure:
+def heat_map(x: pd.Series, y: pd.Series, weights: pd.Series, plot_bound: PlotBounds, show_average: bool) -> Figure:
     x_size = (plot_bound.right - plot_bound.left) / 5
     y_size = (plot_bound.top - plot_bound.bottom) / 5
     fig, ax = plt.subplots(figsize=(x_size, y_size))

@@ -88,6 +88,8 @@ class DataIngestor:
     shotsAway: all shots taken by the visiting team
     teamStatsHome: team statistics of the home team, used to retrieve the team's power play time
     teamStatsAway: team statistics of the visiting team, used to retrieve the team's power play time
+    lineupHome: the list of players that played for the home team, used to retrive a player's total games played
+    lineupAway: the list of players that played for the visiting team, used to retrive a player's total games played
     The data are stored in three tables containing the games, the shots and the goalkeeper changes
     """
     def _get_games(self) -> None:
@@ -160,10 +162,26 @@ class DataIngestor:
         ]
         df_gk_changes = pd.DataFrame(gk_actions)
 
+        # Extract the list of players that played in the game from the lineup fields
+        home_players = [
+            {'game_id': game_data['overview']['gameId'], 'player_id': player['playerId']}
+            for game_data in all_game_data 
+            for line in game_data['lineupHome'] 
+            for player in line['players']
+        ]
+        away_players = [
+            {'game_id': game_data['overview']['gameId'], 'player_id': player['playerId']}
+            for game_data in all_game_data 
+            for line in game_data['lineupAway'] 
+            for player in line['players']
+        ]
+        df_lineup = pd.DataFrame(home_players + away_players)
+
         print('Saving game data to database')
         self._df_store.save_data(df_game, Tables.RAW_GAME)
         self._df_store.save_data(df_shot, Tables.RAW_SHOT)
         self._df_store.save_data(df_gk_changes, Tables.RAW_GK_CHANGE)
+        self._df_store.save_data(df_lineup, Tables.RAW_LINEUP)
 
 
     @st.cache_data

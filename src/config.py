@@ -10,6 +10,7 @@ class Tables:
     RAW_GAME: Final[str] = 'raw_game'
     RAW_SHOT: Final[str] = 'raw_shot'
     RAW_GK_CHANGE: Final[str] = 'raw_gk_change'
+    RAW_LINEUP: Final[str] = 'raw_lineup'
     PROCESSED_SHOT: Final[str] = 'processed_shot'
     TEAM_STATS: Final[str] = 'processed_team_stat'
     PLAYER_STATS: Final[str] = 'processed_player_stat'

@@ -151,10 +151,10 @@ class ShotsAnalysis(Page):
                 'saves': st.column_config.NumberColumn(label='Saved', width=60),
                 'posts': st.column_config.NumberColumn(label='Posts', width=60),
                 'goals': st.column_config.NumberColumn(label='Goals', width=60),
-                'xg': st.column_config.NumberColumn(label='Expected Goals', width=100),
-                'shooting_pct': st.column_config.NumberColumn(label='Shooting %', width=100),
-                'xg_per_100_shot': st.column_config.NumberColumn(label='xG / 100 Shots', width=100),
-                'goals_above_xg': st.column_config.NumberColumn(label='G above xG', width=100),
+                'xg': st.column_config.NumberColumn(label='Expected Goals', width=90),
+                'shooting_pct': st.column_config.NumberColumn(label='Shooting %', width=90),
+                'xg_per_100_shot': st.column_config.NumberColumn(label='xG / 100 Shots', width=90),
+                'goals_above_xg': st.column_config.NumberColumn(label='G above xG', width=90),
             }
             st.markdown('<h5>Shots Breakdown</h5>', unsafe_allow_html=True)
             components.dataframe(self.df_shot_breakdown, column_config=column_config)

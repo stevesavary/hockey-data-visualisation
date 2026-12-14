@@ -12,13 +12,15 @@ def dataframe(df: pd.DataFrame, column_config: dict | None=None) -> None:
         col: '{:,.2f}'
         for col in df.select_dtypes(include='float').columns
     }
+    # Add 10 pixels to the calculated width as the cells themselves can add width
+    width = sum(col['width'] for col in column_config.values())+10 if column_config is not None else 1100
 
     st.dataframe(
         df.style.format(format_dict),  # type: ignore
         height='content',
         hide_index=True,
         column_config=column_config,
-        width=1100
+        width=width
     )    
 
 
@@ -27,7 +29,6 @@ def player_dataframe(df: pd.DataFrame, fields: list[str], key:str, column_config
         col: '{:,.2f}'
         for col in df.select_dtypes(include='float').columns
     }
-
     df = df[fields]
     width = sum(col['width'] for col in column_config.values()) if column_config is not None else 600
 

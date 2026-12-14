@@ -81,17 +81,17 @@ class TeamStats(Page):
 
         with left_col:
             column_config={
-                'name': 'Team',
-                'gp': 'Games',
-                'gf': 'GF',
-                'xgf': 'xGF',
-                'gfvsx': 'GF-xGF',
-                'ga': 'GA',
-                'xga': 'xGA',
-                'gavsx': 'GA-xGA',
-                'diff': 'GD',
-                'xdiff': 'xGD',
-                'diffvsx': 'GD-xGD',
+                'name': st.column_config.TextColumn(label='Team', width=150),
+                'gp': st.column_config.NumberColumn(label='Games', width=60),
+                'gf': st.column_config.NumberColumn(label='GF', width=60),
+                'xgf': st.column_config.NumberColumn(label='xGF', width=60),
+                'gfvsx': st.column_config.NumberColumn(label='GF-xGF', width=60),
+                'ga': st.column_config.NumberColumn(label='GA', width=60),
+                'xga': st.column_config.NumberColumn(label='xGA', width=60),
+                'gavsx': st.column_config.NumberColumn(label='GA-xGA', width=60),
+                'diff': st.column_config.NumberColumn(label='GD', width=60),
+                'xdiff': st.column_config.NumberColumn(label='xGD', width=60),
+                'diffvsx': st.column_config.NumberColumn(label='GD-xGD', width=60),
             }
             st.markdown('<h6>Actual Goals vs Expected Goals</h6>', unsafe_allow_html=True)
             components.dataframe(self.df_team_gf_ga, column_config=column_config)
@@ -99,13 +99,13 @@ class TeamStats(Page):
 
         with right_col:
             column_config={
-                'name': 'Team',
-                'gp': 'Games',
-                'w': 'Wins',
-                'l': 'Losss',
-                'xgf': 'Goals For',
-                'xga': 'Goals Against',
-                'diff': 'Goal Diff',
+                'name': st.column_config.TextColumn(label='Team', width=200),
+                'gp': st.column_config.NumberColumn(label='Games', width=70),
+                'w': st.column_config.NumberColumn(label='Wins', width=70),
+                'l': st.column_config.NumberColumn(label='Losses', width=70),
+                'xgf': st.column_config.NumberColumn(label='Goals For', width=70),
+                'xga': st.column_config.NumberColumn(label='Goals Against', width=70),
+                'diff': st.column_config.NumberColumn(label='Goal Diff', width=70),
             }
             st.markdown('<h6>Expected Standings</h6>', unsafe_allow_html=True)
             components.dataframe(self.df_xg_standing, column_config=column_config)

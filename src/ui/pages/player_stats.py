@@ -35,15 +35,15 @@ class PlayerStats(Page):
         )
 
 
-    def situation_filter(self) -> list[str]:
-        situation_fields = {
+    def strength_filter(self) -> list[str]:
+        strength_fields = {
             None: ['g', 'xg', 'diff'],
             'EQ': ['esg', 'esxg', 'esdiff'],
             'PP': ['ppg', 'ppxg', 'ppdiff'],
             'PK': ['shg', 'shxg', 'shdiff']
         }
-        situation = components.situation_filter('player_stats')    
-        return situation_fields[situation]
+        strength = components.strength_filter('player_stats')    
+        return strength_fields[strength]
 
     
     def render_layout(self) -> None:
@@ -64,24 +64,24 @@ class PlayerStats(Page):
         with left_col:
             st.markdown('<h6>Actual Goals vs Expected Goals</h6>', unsafe_allow_html=True)
 
-            situation_fields = self.situation_filter()
+            strength_fields = self.strength_filter()
             column_config={
                 'name': st.column_config.TextColumn(label='Player', width=200),
                 'position': st.column_config.TextColumn(label='Position', width=100),
                 'gp': st.column_config.TextColumn(label='Games', width=100),
-                situation_fields[0]: st.column_config.NumberColumn(label='Actual Goals', width=100),
-                situation_fields[1]: st.column_config.NumberColumn(label='Expected Goals', width=100),
-                situation_fields[2]: st.column_config.NumberColumn(label='G-xG', width=100),
+                strength_fields[0]: st.column_config.NumberColumn(label='Actual Goals', width=100),
+                strength_fields[1]: st.column_config.NumberColumn(label='Expected Goals', width=100),
+                strength_fields[2]: st.column_config.NumberColumn(label='G-xG', width=100),
             }
             components.player_dataframe(
                 df=self.df_player_xg,
-                fields=['name', 'position', 'gp'] + situation_fields,
+                fields=['name', 'position', 'gp'] + strength_fields,
                 key='xgtot', 
                 column_config=column_config
             )
 
         with right_col:
-            st.markdown('<h6>Expected Goals by Situation Breakdown</h6>', unsafe_allow_html=True)
+            st.markdown('<h6>Expected Goals by Strength Breakdown</h6>', unsafe_allow_html=True)
             st.write('')
             st.write('')
             st.write('')

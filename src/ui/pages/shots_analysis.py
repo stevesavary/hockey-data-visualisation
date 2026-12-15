@@ -75,7 +75,7 @@ class ShotsAnalysis(Page):
         )
 
 
-    def apply_filter(self, team_filter: str | None, situation_filter: str | None) -> None:
+    def apply_filter(self, team_filter: str | None, strength_filter: str | None) -> None:
         if team_filter is not None:
             self.df_shot_off_zone = self.df_shot_off_zone[self.df_shot_off_zone['team_id'] == team_filter]
             self.df_shot = self.df_shot[self.df_shot['team_id'] == team_filter]
@@ -93,9 +93,9 @@ class ShotsAnalysis(Page):
             self.df_shot_breakdown['shooting_pct'] = 100 * self.df_shot_breakdown['goals'] / self.df_shot_breakdown['shots']
             self.df_shot_breakdown['xg_per_100_shot'] = 100 * self.df_shot_breakdown['xg'] / self.df_shot_breakdown['shots']
 
-        if situation_filter is not None:
-            self.df_shot = self.df_shot[self.df_shot['sit'] == situation_filter]
-            self.df_shot_off_zone = self.df_shot_off_zone[self.df_shot_off_zone['sit'] == situation_filter]  
+        if strength_filter is not None:
+            self.df_shot = self.df_shot[self.df_shot['sit'] == strength_filter]
+            self.df_shot_off_zone = self.df_shot_off_zone[self.df_shot_off_zone['sit'] == strength_filter]  
 
 
     def render_filters(self) -> None:
@@ -106,11 +106,11 @@ class ShotsAnalysis(Page):
             team_filter = components.dropdown_filter(self.team_dict, 'All Teams', 150, 'team_filter')
 
         with right_filter:
-            # Situation filter
-            situation_filter = components.situation_filter('heat_map')
+            # Strength filter
+            strength_filter = components.strength_filter('heat_map')
 
         st.write('')
-        self.apply_filter(team_filter, situation_filter)
+        self.apply_filter(team_filter, strength_filter)
 
 
     def render_layout(self) -> None:

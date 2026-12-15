@@ -3,7 +3,7 @@ import streamlit as st
 
 def strength_filter(key: str) -> str | None:
     strength_filters = {
-        'All Strangth': None,
+        'All Strength': None,
         'Even Strength': 'EQ',
         'Power Play': 'PP',
         'Shorthanded': 'PK'

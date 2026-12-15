@@ -41,6 +41,10 @@ def team_scatterplot(x: pd.Series, y: pd.Series, img: pd.Series, x_label: str=''
     ax.set_ylabel(y_label, fontsize=8)
     ax.tick_params(labelsize=8)
 
+    ax.axvline(x.mean(), linestyle='--', linewidth=1, alpha=0.7)
+    ax.axhline(y.mean(), linestyle='--', linewidth=1, alpha=0.7)
+    ax.text(1, y.mean(), 'League Average', transform=ax.get_yaxis_transform(), ha='right', va='bottom', fontsize=5, alpha=0.7)
+
     plt.tight_layout()
     return fig
 
@@ -74,8 +78,7 @@ def player_scatterplot(x: pd.Series, y: pd.Series, labels: pd.Series, show_x_y_l
         )
 
     if show_x_y_line:
-        ax.plot([0, max(x)], [0, max(x)],
-            linestyle='--', linewidth=1, alpha=0.7)
+        ax.plot([0, max(x)], [0, max(x)], linestyle='--', linewidth=1, alpha=0.7)
         
     ax.set_facecolor('#F1DDC6')
     ax.yaxis.set_major_locator(MaxNLocator(integer=True))

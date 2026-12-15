@@ -247,6 +247,7 @@ class DataProcessor:
             SELECT
                 {Tables.RAW_TEAM}.team_id,
                 {Tables.RAW_TEAM}.name,
+                {Tables.RAW_TEAM}.short_name,
                 SUM(pp_xg_for) AS pp_xg_for,
                 SUM(pp_xg_against) AS pp_xg_against,
                 SUM(pp_time_for) AS pp_time_for,

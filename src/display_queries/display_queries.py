@@ -100,11 +100,13 @@ class DisplayData:
     def get_power_play_data(_self) -> pd.DataFrame:
         query = f"""
             SELECT
-                name,
+                name, short_name,
                 pp_xg_for, pp_xg_against,
                 pp_time_for, pp_time_against,
                 pp_time_for / pp_xg_for AS time_per_xg_for,
-                pp_time_against / pp_xg_against AS time_per_xg_against
+                pp_time_against / pp_xg_against AS time_per_xg_against,
+                3600 * pp_xg_for / pp_time_for AS xg_for_per_60_min,
+                3600 * pp_xg_against / pp_time_against AS xg_against_per_60_min
             FROM {Tables.POWERPLAY_XG}
         """
         return _self._df_store.load_data(query)

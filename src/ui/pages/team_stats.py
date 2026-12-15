@@ -47,8 +47,8 @@ class TeamStats(Page):
             self.df_connected_dot_plot['name'], 
             self.df_connected_dot_plot['diff'], 
             self.df_connected_dot_plot['xdiff'],
-            'Actual Goal Difference',
-            'Expected Goal Difference'
+            'Actual Goal Diff.',
+            'Expected Goal Diff.'
         )
 
 

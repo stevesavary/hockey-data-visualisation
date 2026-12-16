@@ -2,7 +2,7 @@
 
 This project provides data visualisation tools for the National League, the highest level of hockey in Switzerland. It relies on data obtained from the API at [www.nationalleague.ch](https://www.nationalleague.ch) and the expected goals model trained in [github.com/stevesavary/hockey-xg-model](https://github.com/stevesavary/hockey-xg-model).
 
-This project was developped using Python 3.14.4, streamlit 1.58.0 and matplotlib 3.11.2
+This project was developped using Python 3.14.8, streamlit 1.58.0 and matplotlib 3.10.8
 
 ## Installation
 

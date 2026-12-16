@@ -1,6 +1,8 @@
 pandas==3.0.6
 requests==2.34.2
 streamlit==1.58.0
+starlette==1.4.1
 joblib==1.6.0
 scikit-learn==1.9.1
-matplotlib==3.11.2
+matplotlib==3.10.8
+pillow<13

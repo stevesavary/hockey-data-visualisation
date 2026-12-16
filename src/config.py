@@ -2,6 +2,7 @@ from typing import Final
 
 SEASON: Final[int] = 2027
 DB_PATH: Final[str] = f'db/data_{SEASON}.db'
+GAMES_PER_SEASON: Final[int] = 364
 
 # Database tables names
 class Tables:

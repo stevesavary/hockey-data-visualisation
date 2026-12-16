@@ -34,7 +34,8 @@ streamlit run ./src/main.py -- [OPTION]
 
 | Option | Description |
 |---|---|
-| `--api` | Download all data from the public API |
+| `--get-all` | Download all data from the API |
+| `--update` | Download game data that are not yet in the database from the API |
 | `--process` | Preprocess the raw data into visualisation data |
 
 #### Examples
@@ -45,7 +46,7 @@ streamlit run ./src/main.py
 Displays the data without any download and processing
 
 ```bash
-streamlit run ./src/main.py -- --api
+streamlit run ./src/main.py -- --get-all
 ```
 Download, processes and displays the data
 

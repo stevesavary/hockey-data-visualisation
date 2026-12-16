@@ -48,13 +48,15 @@ def init_app(db_path: str) -> DataFrameStore:
 
     raw_data_available_in_db = DataIngestor.raw_data_in_db(df_store)
     processed_data_available_in_db = DataProcessor.processed_data_in_db(df_store)
-    
-    get_from_api = '--api' in sys.argv or not raw_data_available_in_db
+
+    download_all = '--get-all' in sys.argv or not raw_data_available_in_db
+    update = '--update' in sys.argv
+    get_from_api = download_all or update
     process = '--process' in sys.argv or not processed_data_available_in_db or get_from_api
 
     if get_from_api:
         data_ingestor = DataIngestor(df_store)
-        data_ingestor.get_data_from_api()
+        data_ingestor.get_data_from_api(download_all)
 
     if process:
         data_processor = DataProcessor(connection_manager, df_store)

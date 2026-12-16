@@ -18,9 +18,11 @@ class DataFrameStore:
     """
     Stores a pandas dataframe into an SQL table
     """
-    def save_data(self, df: pd.DataFrame, table_name: str) -> None:
+    def save_data(self, df: pd.DataFrame, table_name: str, replace: bool=True) -> None:
         if df.empty:
             return
+
+        if_exists = 'replace' if replace else 'append'
         
         num_columns = len(df.columns)
         ideal_chunksize = MAX_SQLITE_PARAMS // num_columns
@@ -30,7 +32,7 @@ class DataFrameStore:
             df.to_sql(
                 name=table_name,
                 con=conn,
-                if_exists='replace',
+                if_exists=if_exists,
                 index=False,
                 chunksize=chunksize,
                 method='multi'

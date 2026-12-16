@@ -3,7 +3,7 @@ import pandas as pd
 import streamlit as st
 
 from http_client import HttpClient
-from config import Tables, TEAMS_API_URL, PLAYERS_API_URL, GAMES_API_URL, SEASON, BASE_GAME_ID
+from config import Tables, TEAMS_API_URL, PLAYERS_API_URL, GAMES_API_URL, SEASON, BASE_GAME_ID, GAMES_PER_SEASON
 
 if TYPE_CHECKING:
     from db_manager import DataFrameStore
@@ -31,6 +31,24 @@ class DataIngestor:
             df_store.table_has_data(Tables.RAW_SHOT) and
             df_store.table_has_data(Tables.RAW_GK_CHANGE)
         )
+
+
+    """
+    Returns the list of game IDs to download. 
+    It is either the list of all game IDs, or just those that are not yet stored in the database,
+    depending on the download_all parameters
+    """
+    def get_games_to_download(self, download_all: bool) -> list[str]:
+        game_id_range = str(SEASON) + BASE_GAME_ID
+        all_game_id = [f'{game_id_range}{game_num:03d}' for game_num in range(1, GAMES_PER_SEASON + 1)]
+
+        if download_all:
+            return all_game_id
+
+        df_games_in_db = self._df_store.load_data(f'SELECT game_id FROM {Tables.RAW_GAME}')
+        games_in_db = set(df_games_in_db['game_id'])
+
+        return [game_id for game_id in all_game_id if game_id not in games_in_db]
 
 
     """
@@ -92,14 +110,16 @@ class DataIngestor:
     lineupAway: the list of players that played for the visiting team, used to retrive a player's total games played
     The data are stored in three tables containing the games, the shots and the goalkeeper changes
     """
-    def _get_games(self) -> None:
+    def _get_games(self, download_all: bool) -> None:
         print('Getting game data from public API')
         all_game_data = []
-        game_id_range = str(SEASON) + BASE_GAME_ID
-        for game_id in range(1, 365):
+        games_to_download = self.get_games_to_download(download_all)
+        for game_id in games_to_download:
             try:
-                payload = self._http_client.fetch_payload(f'{GAMES_API_URL}{game_id_range}{game_id:03d}')
-                all_game_data.append(payload)
+                print(f'Downloading data for game {game_id}')
+                payload = self._http_client.fetch_payload(f'{GAMES_API_URL}{game_id}')
+                if payload is not None and payload.get('overview', {}).get('status') == 'finished':
+                    all_game_data.append(payload)
             except Exception as exp:
                 print(f'Exception while fetching data for game {game_id}: {exp}')
 
@@ -115,7 +135,6 @@ class DataIngestor:
                 'away_pp_time': game_data['teamStatsAway']['ppt'],
             }
             for game_data in all_game_data
-            if 'shotsHome' in game_data and 'shotsAway' in game_data and len(game_data['shotsHome']) > 1 and len(game_data['shotsAway']) > 1
         ]
         df_game = pd.DataFrame(games)
 
@@ -123,69 +142,70 @@ class DataIngestor:
             {'game_id': game_data['overview']['gameId'], 'team_id': game_data['overview']['homeTeamId'], **shot} 
             for game_data in all_game_data 
             for shot in game_data['shotsHome']
-            if 'shotsHome' in game_data
+            if 'shotsHome' in game_data and len(game_data['shotsHome']) > 1
         ]
         away_shots = [
             {'game_id': game_data['overview']['gameId'], 'team_id': game_data['overview']['awayTeamId'], **shot} 
             for game_data in all_game_data 
             for shot in game_data['shotsAway']
-            if 'shotsAway' in game_data
+            if 'shotsAway' in game_data and len(game_data['shotsAway']) > 1
         ]
 
-        # The EQ / PP / SH in the sit field is given from the point of view of the home team
-        # => Modify the list of away shots to give the situation from a point of view of the team taking the shot
-        df_shots_home = pd.DataFrame(home_shots)
-        df_shots_away = pd.DataFrame(away_shots)
-        df_shots_away['sit'] = df_shots_away['sit'].replace({'PP': 'PK', 'PK': 'PP'})
-        df_shots = pd.concat([df_shots_home, df_shots_away])
-        df_shot = df_shots[['game_id', 'team_id', 'pid', 'sec', 'time', 'type', 'sit', 'posX', 'posY']].rename(columns={'pid': 'player_id'})
+        if len(home_shots) > 0 and len(away_shots) > 0:
+            # The EQ / PP / SH in the sit field is given from the point of view of the home team
+            # => Modify the list of away shots to give the situation from a point of view of the team taking the shot
+            df_shots_home = pd.DataFrame(home_shots)
+            df_shots_away = pd.DataFrame(away_shots)
+            df_shots_away['sit'] = df_shots_away['sit'].replace({'PP': 'PK', 'PK': 'PP'})
+            df_shots = pd.concat([df_shots_home, df_shots_away])
+            df_shots = df_shots[['game_id', 'team_id', 'pid', 'sec', 'time', 'type', 'sit', 'posX', 'posY']].rename(columns={'pid': 'player_id'})
 
-        # Extract 'in' and 'out' actions from the actions data to get empty net time to create the is_en variable
-        # Format of the actions field:
-        # 'actions': [
-        #   {
-        #       'third': '1',
-        #       'actions': [
-        #           'teamId': unique ID of the team that did the action
-        #           'action': 'goal' / 'faul' / 'in' / 'out',
-        #           'time': game time as a string (ex: '4724' = 47 minutes 24 seconds)
-        #       ]
-        #   },
-        #   ... (same for 2nd and 3rd period) ...
-        # ]
-        gk_actions = [
-            {'game_id': game_data['overview']['gameId'], **action}
-            for game_data in all_game_data
-            for actions_by_period in game_data['actions']
-            for action in actions_by_period['actions']
-            if 'actions' in game_data and action['action'] in ['in', 'out']
-        ]
-        df_gk_changes = pd.DataFrame(gk_actions)
+            # Extract 'in' and 'out' actions from the actions data to get empty net time to create the is_en variable
+            # Format of the actions field:
+            # 'actions': [
+            #   {
+            #       'third': '1',
+            #       'actions': [
+            #           'teamId': unique ID of the team that did the action
+            #           'action': 'goal' / 'faul' / 'in' / 'out',
+            #           'time': game time as a string (ex: '4724' = 47 minutes 24 seconds)
+            #       ]
+            #   },
+            #   ... (same for 2nd and 3rd period) ...
+            # ]
+            gk_actions = [
+                {'game_id': game_data['overview']['gameId'], **action}
+                for game_data in all_game_data
+                for actions_by_period in game_data['actions']
+                for action in actions_by_period['actions']
+                if 'actions' in game_data and action['action'] in ['in', 'out']
+            ]
+            df_gk_changes = pd.DataFrame(gk_actions)
 
-        # Extract the list of players that played in the game from the lineup fields
-        home_players = [
-            {'game_id': game_data['overview']['gameId'], 'player_id': player['playerId']}
-            for game_data in all_game_data 
-            for line in game_data['lineupHome'] 
-            for player in line['players']
-        ]
-        away_players = [
-            {'game_id': game_data['overview']['gameId'], 'player_id': player['playerId']}
-            for game_data in all_game_data 
-            for line in game_data['lineupAway'] 
-            for player in line['players']
-        ]
-        df_lineup = pd.DataFrame(home_players + away_players)
+            # Extract the list of players that played in the game from the lineup fields
+            home_players = [
+                {'game_id': game_data['overview']['gameId'], 'player_id': player['playerId']}
+                for game_data in all_game_data 
+                for line in game_data['lineupHome'] 
+                for player in line['players']
+            ]
+            away_players = [
+                {'game_id': game_data['overview']['gameId'], 'player_id': player['playerId']}
+                for game_data in all_game_data 
+                for line in game_data['lineupAway'] 
+                for player in line['players']
+            ]
+            df_lineup = pd.DataFrame(home_players + away_players)
 
-        print('Saving game data to database')
-        self._df_store.save_data(df_game, Tables.RAW_GAME)
-        self._df_store.save_data(df_shot, Tables.RAW_SHOT)
-        self._df_store.save_data(df_gk_changes, Tables.RAW_GK_CHANGE)
-        self._df_store.save_data(df_lineup, Tables.RAW_LINEUP)
+            print('Saving game data to database')
+            self._df_store.save_data(df_game, Tables.RAW_GAME, replace=download_all)
+            self._df_store.save_data(df_shots, Tables.RAW_SHOT, replace=download_all)
+            self._df_store.save_data(df_gk_changes, Tables.RAW_GK_CHANGE, replace=download_all)
+            self._df_store.save_data(df_lineup, Tables.RAW_LINEUP, replace=download_all)
 
 
     @st.cache_data
-    def get_data_from_api(_self) -> None:
+    def get_data_from_api(_self, download_all: bool) -> None:
         _self._get_teams()
         _self._get_players()
-        _self._get_games()
+        _self._get_games(download_all)

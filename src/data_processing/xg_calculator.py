@@ -24,29 +24,7 @@ FEATURE_COLUMNS = [
     'is_en'
 ]
 
-
-"""
-Class that handles xG calculations
-"""
-class XgCalculator:
-    def __init__(self, df_store: DataFrameStore) -> None:
-        self._df_store = df_store
-        self._df_shot_data = pd.DataFrame()
-        self._df_gk_changes = pd.DataFrame()
-
-
-    """
-    Load the raw shot and goalkeeper change data
-    """
-    def _load_data(self) -> None:
-        self._df_shot_data = self._df_store.load_data(f'SELECT * FROM {Tables.RAW_SHOT}')
-        self._df_gk_changes = self._df_store.load_data(f'SELECT * FROM {Tables.RAW_GK_CHANGE}')
-
-        # Remove blocked shots and duplicates
-        self._df_shot_data = self._df_shot_data[self._df_shot_data['type'] != 'BLOCK'].copy().reset_index(drop=True)
-        self._df_shot_data = self._df_shot_data.drop_duplicates(subset=['game_id', 'team_id', 'player_id', 'sec', 'time', 'posX', 'posY', 'type'])
-
-
+class ShotFeatureEngineer:
     """
     Get all inputs required by the model from the raw data:
     distance: the distance to the net from which the shot is taken
@@ -59,79 +37,75 @@ class XgCalculator:
     is_rebound: Whether a shot comes off a rebound.
     is_rush: Whether a shot comes from a counterattack.    
     """
-    def _preprocess_data(self) -> pd.DataFrame:
+    def preprocess_data(self, df_shots: pd.DataFrame, df_gk_changes: pd.DataFrame) -> pd.DataFrame:
         # Add position relative to goal
-        self._df_shot_data['posXToGoal'] = self._df_shot_data['posX'] - POSX_GOAL
-        self._df_shot_data['posYToGoal'] = self._df_shot_data['posY'] - POSY_GOAL
+        df_shots['posXToGoal'] = df_shots['posX'] - POSX_GOAL
+        df_shots['posYToGoal'] = df_shots['posY'] - POSY_GOAL
 
         # Calculate shot position
-        self._df_shot_data['distance'] = np.sqrt(self._df_shot_data['posXToGoal']**2 + self._df_shot_data['posYToGoal']**2)
-        self._df_shot_data['angle'] = np.arctan(np.abs(self._df_shot_data['posXToGoal'] / self._df_shot_data['posYToGoal']))
+        df_shots['distance'] = np.sqrt(df_shots['posXToGoal']**2 + df_shots['posYToGoal']**2)
+        df_shots['angle'] = np.arctan(np.abs(df_shots['posXToGoal'] / df_shots['posYToGoal']))
 
         # Shots from behind the net should have an angle between pi/2 and pi
-        self._df_shot_data.loc[self._df_shot_data['posYToGoal'] < 0, 'angle'] = math.pi - self._df_shot_data['angle']
+        df_shots.loc[df_shots['posYToGoal'] < 0, 'angle'] = math.pi - df_shots['angle']
 
         # Variable for PP / SH situations
-        self._df_shot_data['is_pp'] = np.where(self._df_shot_data['sit'] == 'PP', 1, 0)
-        self._df_shot_data['is_sh'] = np.where(self._df_shot_data['sit'] == 'PK', 1 ,0)
+        df_shots['is_pp'] = np.where(df_shots['sit'] == 'PP', 1, 0)
+        df_shots['is_sh'] = np.where(df_shots['sit'] == 'PK', 1 ,0)
 
         # Calculate time since last shot
-        self._df_shot_data = self._df_shot_data.sort_values(by=['game_id', 'time'])
-        self._df_shot_data['prev_game_id'] = self._df_shot_data['game_id'].shift(1)
-        self._df_shot_data['prev_team_id'] = self._df_shot_data['team_id'].shift(1)
-        self._df_shot_data['prev_time'] = self._df_shot_data['time'].shift(1)
-        self._df_shot_data['raw_time_elapsed'] = self._df_shot_data['time'] - self._df_shot_data['prev_time']
+        df_shots = df_shots.sort_values(by=['game_id', 'time'])
+        df_shots['prev_game_id'] = df_shots['game_id'].shift(1)
+        df_shots['prev_team_id'] = df_shots['team_id'].shift(1)
+        df_shots['prev_time'] = df_shots['time'].shift(1)
+        df_shots['raw_time_elapsed'] = df_shots['time'] - df_shots['prev_time']
 
         # Set time since last shot to 999 for the first shot of a game
-        self._df_shot_data['time_since_last_shot'] = np.where(
-            self._df_shot_data['game_id'] == self._df_shot_data['prev_game_id'], 
-            self._df_shot_data['raw_time_elapsed'], 
+        df_shots['time_since_last_shot'] = np.where(
+            df_shots['game_id'] == df_shots['prev_game_id'], 
+            df_shots['raw_time_elapsed'], 
             999
         )
 
         # Cap time since last shot to 20s
-        self._df_shot_data['time_since_last_shot_capped'] = self._df_shot_data['time_since_last_shot'].clip(upper=20)
+        df_shots['time_since_last_shot_capped'] = df_shots['time_since_last_shot'].clip(upper=20)
 
-        self._df_shot_data['is_same_team'] = np.where(
-            (self._df_shot_data['game_id'] == self._df_shot_data['prev_game_id']) & (self._df_shot_data['team_id'] == self._df_shot_data['prev_team_id']), 
+        df_shots['is_same_team'] = np.where(
+            (df_shots['game_id'] == df_shots['prev_game_id']) & (df_shots['team_id'] == df_shots['prev_team_id']), 
             1, 
             0
         )
 
         # Flag for rebounds
-        self._df_shot_data['is_rebound'] = np.where((
-            self._df_shot_data['time_since_last_shot'] <= 3) & (self._df_shot_data['is_same_team'] == 1), 
+        df_shots['is_rebound'] = np.where((
+            df_shots['time_since_last_shot'] <= 3) & (df_shots['is_same_team'] == 1), 
             1, 
             0
         )
 
         # Flag for rushes
-        self._df_shot_data['is_rush'] = np.where(
-            (self._df_shot_data['time_since_last_shot'] <= 8) & (self._df_shot_data['is_same_team'] == 0), 
+        df_shots['is_rush'] = np.where(
+            (df_shots['time_since_last_shot'] <= 8) & (df_shots['is_same_team'] == 0), 
             1, 
             0
         )
 
         # Flag for shots taken against an empty net
-        en_times = self._get_en_times()
-        self._df_shot_data['is_en'] = self._df_shot_data.apply(lambda row: self._get_is_en(row, en_times), axis=1)
+        en_times = self._get_en_times(df_gk_changes)
+        df_shots['is_en'] = df_shots.apply(lambda row: self._get_is_en(row, en_times), axis=1)
 
-        # Keep only model features
-        df_shot_data_for_model = self._df_shot_data.copy()
-        df_shot_data_for_model = df_shot_data_for_model[FEATURE_COLUMNS]
-
-        return df_shot_data_for_model
+        return df_shots
 
 
     """
-    Turns the string encode game time from the "actions" field into a timestamp in seconds as used in the 
+    Turns the string encoded game time from the "actions" field into a timestamp in seconds as used in the 
     "shotsHome" and "shotsAway" fields
     Ex: "4724" = 47 minutes 24 seconds = 2844 seconds
     """
     def _get_time_sec(self, time_str: str) -> int:
         time_str = time_str.zfill(3)
         min, sec = int(time_str[:-2]), int(time_str[-2:])
-        return min*60 + sec
+        return min*60 + sec    
 
 
     """
@@ -151,9 +125,9 @@ class XgCalculator:
                 (3600 if a team ends regulation with the goalkeeper pulled, 3900 if a team ends overtime with the goalkeeper pulled)
     }
     """
-    def _get_en_times(self) -> list[dict]:
-        self._df_gk_changes = self._df_gk_changes.sort_values(by=['game_id', 'teamId', 'time'])
-        gk_actions = self._df_gk_changes.to_dict(orient='records')
+    def _get_en_times(self, df_gk_changes: pd.DataFrame) -> list[dict]:
+        df_gk_changes = df_gk_changes.sort_values(by=['game_id', 'teamId', 'time'])
+        gk_actions = df_gk_changes.to_dict(orient='records')
 
         en_times = []
         for gk_action in gk_actions:  
@@ -185,30 +159,67 @@ class XgCalculator:
         )
 
 
+"""
+Class to encapsulate the xG
+"""
+class XgModel:
+    def __init__(self, model_path: str) -> None:
+        self._model = joblib.load(model_path)
+
+
+    def predict(self, features: pd.DataFrame) -> np.ndarray:
+        return self._model.predict_proba(features)[:, 1]
+    
+
+"""
+Class that handles xG calculations
+"""
+class XgCalculator:
+    def __init__(self, df_store: DataFrameStore) -> None:
+        self._df_store = df_store
+
+
     """
-    Load the xG model
+    Load the raw shot and goalkeeper change data
     """
-    def _get_model(self) -> Any:
+    def _load_data(self) -> tuple[pd.DataFrame, pd.DataFrame]:
+        df_shots = self._df_store.load_data(f'SELECT * FROM {Tables.RAW_SHOT}')
+        df_gk_changes = self._df_store.load_data(f'SELECT * FROM {Tables.RAW_GK_CHANGE}')
+
+        # Remove blocked shots and duplicates
+        df_shots = df_shots[df_shots['type'] != 'BLOCK'].copy().reset_index(drop=True)
+        df_shots = df_shots.drop_duplicates(subset=['game_id', 'team_id', 'player_id', 'sec', 'time', 'posX', 'posY', 'type'])
+
+        return df_shots, df_gk_changes
+
+
+    """
+    Get the path to the xG model
+    """
+    def _get_model_path(self) -> str:
         model_file_name = f'xg_model_{SEASON}'
-        return joblib.load(f'model/{model_file_name}.joblib')
+        return f'model/{model_file_name}.joblib'
 
 
     """
     Add xG value to every shot stored in the shot table.
     """
     def calculate_xg(self) -> None:
-        self._load_data()
+        df_shots, df_gk_changes = self._load_data()
+        df_shots['_row_id'] = np.arange(len(df_shots))
 
-        self._df_shot_data['_row_id'] = np.arange(len(self._df_shot_data))
-        df_shot_data_for_model = self._preprocess_data()
+        self._shot_feature_engineer = ShotFeatureEngineer()
+        df_processed_shots = self._shot_feature_engineer.preprocess_data(df_shots, df_gk_changes)
+
+        df_shot_data_for_model = df_processed_shots[FEATURE_COLUMNS]
         row_ids = df_shot_data_for_model['_row_id'].to_numpy()
 
-        xg_model = self._get_model()
-        xg_calc = xg_model.predict_proba(df_shot_data_for_model.drop(columns='_row_id'))[:, 1]
+        xg_model = XgModel(self._get_model_path())
+        xg_calc = xg_model.predict(df_shot_data_for_model.drop(columns='_row_id'))
 
         predictions = pd.Series(xg_calc, index=row_ids)
 
-        self._df_shot_data['xg'] = self._df_shot_data['_row_id'].map(predictions)
+        df_processed_shots['xg'] = df_processed_shots['_row_id'].map(predictions)
 
-        self._df_shot_data.drop(columns='_row_id', inplace=True)
-        self._df_store.save_data(self._df_shot_data, Tables.PROCESSED_SHOT)
+        df_processed_shots.drop(columns='_row_id', inplace=True)
+        self._df_store.save_data(df_processed_shots, Tables.PROCESSED_SHOT)

@@ -1,5 +1,3 @@
-from typing import Any
-
 import pandas as pd
 import numpy as np
 import math
@@ -12,7 +10,6 @@ from config import Tables, SEASON
 POSX_GOAL = 15
 POSY_GOAL = 4
 FEATURE_COLUMNS = [
-    '_row_id',
     'distance',
     'angle',
     'is_pp',
@@ -38,16 +35,15 @@ class ShotFeatureEngineer:
     is_rush: Whether a shot comes from a counterattack.    
     """
     def preprocess_data(self, df_shots: pd.DataFrame, df_gk_changes: pd.DataFrame) -> pd.DataFrame:
+        df_shots = df_shots.copy()
+
         # Add position relative to goal
         df_shots['posXToGoal'] = df_shots['posX'] - POSX_GOAL
         df_shots['posYToGoal'] = df_shots['posY'] - POSY_GOAL
 
         # Calculate shot position
         df_shots['distance'] = np.sqrt(df_shots['posXToGoal']**2 + df_shots['posYToGoal']**2)
-        df_shots['angle'] = np.arctan(np.abs(df_shots['posXToGoal'] / df_shots['posYToGoal']))
-
-        # Shots from behind the net should have an angle between pi/2 and pi
-        df_shots.loc[df_shots['posYToGoal'] < 0, 'angle'] = math.pi - df_shots['angle']
+        df_shots['angle'] = np.arctan2(np.abs(df_shots['posXToGoal']), df_shots['posYToGoal'])
 
         # Variable for PP / SH situations
         df_shots['is_pp'] = np.where(df_shots['sit'] == 'PP', 1, 0)
@@ -168,6 +164,13 @@ class XgModel:
 
 
     def predict(self, features: pd.DataFrame) -> np.ndarray:
+        missing = set(FEATURE_COLUMNS) - set(features.columns)
+
+        if missing:
+            raise ValueError(f'Missing model features: {missing}')
+
+        features = features[FEATURE_COLUMNS]
+
         return self._model.predict_proba(features)[:, 1]
     
 
@@ -206,20 +209,12 @@ class XgCalculator:
     """
     def calculate_xg(self) -> None:
         df_shots, df_gk_changes = self._load_data()
-        df_shots['_row_id'] = np.arange(len(df_shots))
 
         self._shot_feature_engineer = ShotFeatureEngineer()
         df_processed_shots = self._shot_feature_engineer.preprocess_data(df_shots, df_gk_changes)
 
-        df_shot_data_for_model = df_processed_shots[FEATURE_COLUMNS]
-        row_ids = df_shot_data_for_model['_row_id'].to_numpy()
-
         xg_model = XgModel(self._get_model_path())
-        xg_calc = xg_model.predict(df_shot_data_for_model.drop(columns='_row_id'))
+        xg_calc = xg_model.predict(df_processed_shots[FEATURE_COLUMNS])
+        df_processed_shots['xg'] = xg_calc
 
-        predictions = pd.Series(xg_calc, index=row_ids)
-
-        df_processed_shots['xg'] = df_processed_shots['_row_id'].map(predictions)
-
-        df_processed_shots.drop(columns='_row_id', inplace=True)
         self._df_store.save_data(df_processed_shots, Tables.PROCESSED_SHOT)

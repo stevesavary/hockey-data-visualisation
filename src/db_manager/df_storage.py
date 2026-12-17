@@ -1,10 +1,11 @@
+import re
 import sqlite3
 import pandas as pd
 
 from db_manager import SQLConnectionManager
 
 
-MAX_SQLITE_PARAMS = 32766 # Le nombre de colonne de dataframe que sqlite peut enregistrer en un seul chunk
+MAX_SQLITE_PARAMS = 32766 # How many dataframe columns SQLite can store in a single chunk
 
 
 """
@@ -16,17 +17,26 @@ class DataFrameStore:
 
 
     """
+    Validate that a table name countains only valid character to avoid SQL injections
+    """
+    @staticmethod
+    def _validate_table_name(table_name: str) -> None:
+        if not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', table_name):
+            raise ValueError(f'Invalid table name: {table_name}')
+
+
+    """
     Stores a pandas dataframe into an SQL table
     """
     def save_data(self, df: pd.DataFrame, table_name: str, replace: bool=True) -> None:
-        if df.empty:
-            return
+        self._validate_table_name(table_name)
 
         if_exists = 'replace' if replace else 'append'
         
-        num_columns = len(df.columns)
-        ideal_chunksize = MAX_SQLITE_PARAMS // num_columns
-        chunksize = min(ideal_chunksize, 50000)
+        if len(df.columns) == 0:
+            raise ValueError('Cannot save a DataFrame without columns.')
+
+        chunksize = min(MAX_SQLITE_PARAMS // len(df.columns), 1000)
 
         with self.connection_manager.get_connection() as conn:
             df.to_sql(
@@ -53,6 +63,8 @@ class DataFrameStore:
     Returns a boolean that indicates whether a table exists and contains data
     """
     def table_has_data(self, table_name: str) -> bool:
+        self._validate_table_name(table_name)
+        
         # Query to check whether the table exists
         exists_query = 'SELECT name FROM sqlite_master WHERE type="table" AND name=?;'
         
@@ -63,10 +75,8 @@ class DataFrameStore:
             cursor = conn.cursor()
             
             cursor.execute(exists_query, (table_name,))
-            if not cursor.fetchone():
+            if cursor.fetchone() is None:
                 return False
-            try:
-                cursor.execute(data_query)
-                return cursor.fetchone() is not None
-            except sqlite3.OperationalError:
-                return False
+            
+            cursor.execute(data_query)
+            return cursor.fetchone() is not None

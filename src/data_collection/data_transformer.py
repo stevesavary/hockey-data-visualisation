@@ -6,7 +6,7 @@ be stored in tables
 """
 class DataTransformer:
     GAME_COLUMNS = ['game_id', 'home_team_id', 'away_team_id', 'home_score', 'away_score', 'is_overtime', 'home_pp_time', 'away_pp_time']
-    SHOT_COLUMNS = ['game_id', 'team_id', 'player_id', 'sec', 'time', 'type', 'sit', 'posX', 'posY']
+    SHOT_COLUMNS = ['game_id', 'team_id', 'pid', 'sec', 'time', 'type', 'sit', 'posX', 'posY']
     GK_ACTION_COLUMNS = ['game_id', 'teamId', 'time', 'action']
     LINEUP_COLUMNS = ['game_id', 'player_id']
 
@@ -42,17 +42,15 @@ class DataTransformer:
             for shot in game_data['shotsAway']
         ]
 
-        if len(home_shots) > 0 and len(away_shots) > 0:
-            # The EQ / PP / SH in the sit field is given from the point of view of the home team
-            # => Modify the list of away shots to give the situation from a point of view of the team taking the shot
-            df_shots_home = pd.DataFrame(home_shots)
-            df_shots_away = pd.DataFrame(away_shots)
-            df_shots_away['sit'] = df_shots_away['sit'].replace({'PP': 'PK', 'PK': 'PP'})
-            df_shots = pd.concat([df_shots_home, df_shots_away])
-            df_shots = df_shots.rename(columns={'pid': 'player_id'})
-            return df_shots[self.SHOT_COLUMNS]
-
-        return pd.DataFrame(columns=self.SHOT_COLUMNS)
+        # The EQ / PP / SH in the sit field is given from the point of view of the home team
+        # => Modify the list of away shots to give the situation from a point of view of the team taking the shot
+        df_shots_home = pd.DataFrame(home_shots, columns=self.SHOT_COLUMNS)
+        df_shots_away = pd.DataFrame(away_shots, columns=self.SHOT_COLUMNS)
+        df_shots_home = df_shots_home.rename(columns={'pid': 'player_id'})
+        df_shots_away = df_shots_away.rename(columns={'pid': 'player_id'})
+        df_shots_away['sit'] = df_shots_away['sit'].replace({'PP': 'PK', 'PK': 'PP'})
+        df_shots = pd.concat([df_shots_home, df_shots_away])
+        return df_shots
 
 
     def transform_goalkeeper_changes(self, all_game_data: list[dict]) -> pd.DataFrame:
@@ -72,9 +70,10 @@ class DataTransformer:
         gk_actions = [
             {'game_id': game_data['overview']['gameId'], **action}
             for game_data in all_game_data
+            if 'actions' in game_data 
             for actions_by_period in game_data['actions']
             for action in actions_by_period['actions']
-            if 'actions' in game_data and action['action'] in ['in', 'out']
+            if action['action'] in ['in', 'out']
         ]
         return pd.DataFrame(gk_actions, columns=self.GK_ACTION_COLUMNS)
 

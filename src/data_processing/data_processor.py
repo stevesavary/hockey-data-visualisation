@@ -1,5 +1,4 @@
 from typing import TYPE_CHECKING
-import streamlit as st
 
 from db_manager import SQLConnectionManager, DataFrameStore
 from config import Tables
@@ -30,12 +29,12 @@ class DataProcessor:
             FROM {Tables.RAW_GAME}
             INNER JOIN (
                 SELECT 
-                    game_id, team_id, SUM(xg) AS home_xg, COUNT(xg) AS home_shot 
+                    game_id, team_id, SUM(xg) AS home_xg, COUNT(*) AS home_shot 
                 FROM {Tables.PROCESSED_SHOT} GROUP BY {Tables.PROCESSED_SHOT}.game_id, {Tables.PROCESSED_SHOT}.team_id
             ) game_home_xg ON {Tables.RAW_GAME}.game_id=game_home_xg.game_id AND {Tables.RAW_GAME}.home_team_id=game_home_xg.team_id
             INNER JOIN (
                 SELECT
-                    game_id, team_id, SUM(xg) AS away_xg, COUNT(xg) AS away_shot
+                    game_id, team_id, SUM(xg) AS away_xg, COUNT(*) AS away_shot
                 FROM {Tables.PROCESSED_SHOT} GROUP BY {Tables.PROCESSED_SHOT}.game_id, {Tables.PROCESSED_SHOT}.team_id
             ) game_away_xg ON {Tables.RAW_GAME}.game_id=game_away_xg.game_id AND {Tables.RAW_GAME}.away_team_id=game_away_xg.team_id
         """,
@@ -279,14 +278,14 @@ class DataProcessor:
     updating the table when the database receives new raw data.
     """
     def _create_table_from_query(self, conn: Connection, table_name: str, query: str) -> None:
-        conn.cursor().execute(f'DROP TABLE IF EXISTS {table_name};')
-        conn.cursor().execute(f'CREATE TABLE IF NOT EXISTS {table_name} AS {query};')
+        conn.execute(f'DROP TABLE IF EXISTS {table_name};')
+        conn.execute(f'CREATE TABLE IF NOT EXISTS {table_name} AS {query};')
 
 
     """
     Loop through the TABLE_QUERIES dictionary to create all the tables one by one
     """
-    def _create_all_tables(self, ):
+    def _create_all_tables(self) -> None:
         with self._connection_manager.get_connection() as conn:
             for table_name, query in self.TABLE_QUERIES.items():
                 print(f'Creating table {table_name}')
@@ -296,8 +295,7 @@ class DataProcessor:
     """
     Calculate the expected goal value of every shot and then creates all the processed data tables
     """
-    @st.cache_data
-    def generate_tables(_self):
+    def generate_tables(_self) -> None:
         print('Calculating expected goals')
         xg_calc = XgCalculator(_self._df_store)
         xg_calc.calculate_xg()

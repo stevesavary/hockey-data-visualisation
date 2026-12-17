@@ -9,11 +9,11 @@ class ApiClient:
         self._http_client = HttpClient()
 
 
-    def get_teams(self) -> Any:
+    def get_teams(self) -> list[dict[str, Any]]:
         return self._http_client.fetch_payload(TEAMS_API_URL)
 
 
-    def get_players(self) -> Any:
+    def get_players(self) -> list[dict[str, Any]]:
         return self._http_client.fetch_payload(PLAYERS_API_URL)
 
 
@@ -24,7 +24,7 @@ class ApiClient:
     and to make it possible to visualise data from a season other than the current one, the data are downloaded
     game by game.
     """
-    def get_games(self, game_list: list[str]) -> list[Any]:
+    def get_games(self, game_list: list[str]) -> list[dict[str, Any]]:
         all_game_data = []
         
         for game_id in game_list:

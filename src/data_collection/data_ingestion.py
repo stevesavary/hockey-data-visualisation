@@ -24,8 +24,8 @@ class DataIngestor:
     Returns a boolean value that indicates whether the raw data are already present in the database
     The app will force download the data regardless of the command line if raw data are not available
     """
-    @classmethod
-    def raw_data_in_db(cls, df_store: DataFrameStore) -> bool:
+    @staticmethod
+    def raw_data_in_db(df_store: DataFrameStore) -> bool:
         return ( 
             df_store.table_has_data(Tables.RAW_TEAM) and
             df_store.table_has_data(Tables.RAW_PLAYER) and
@@ -126,7 +126,7 @@ class DataIngestor:
         self._df_store.save_data(df_lineup, Tables.RAW_LINEUP, replace=download_all)
 
 
-    def get_data_from_api(_self, download_all: bool) -> None:
-        _self._get_teams()
-        _self._get_players()
-        _self._get_games(download_all)
+    def get_data_from_api(self, download_all: bool) -> None:
+        self._get_teams()
+        self._get_players()
+        self._get_games(download_all)

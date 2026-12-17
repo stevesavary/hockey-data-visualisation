@@ -29,6 +29,9 @@ class DataFrameStore:
     Stores a pandas dataframe into an SQL table
     """
     def save_data(self, df: pd.DataFrame, table_name: str, replace: bool=True) -> None:
+        # if len(df.columns) == 0:
+        #     return
+        
         self._validate_table_name(table_name)
 
         if_exists = 'replace' if replace else 'append'

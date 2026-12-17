@@ -55,8 +55,8 @@ class DisplayData:
                 gf, xgf, gf-xgf AS gfvsx,
                 ga, xga, ga-xga AS gavsx,
                 gf-ga AS diff, xgf-xga AS xdiff, (gf-ga)-(xgf-xga) AS diffvsx,
-                xgf/gp AS xgf_per_game, xga/gp AS xga_per_game,
-                sf/gp AS shot_per_game, 100*xgf/sf AS xg_per_shot
+                xgf / NULLIF(gp, 0) AS xgf_per_game, xga / NULLIF(gp, 0) AS xga_per_game,
+                sf / NULLIF(gp, 0) AS shot_per_game, 100*xgf / NULLIF(sf, 0) AS xg_per_shot
             FROM {Tables.TEAM_STATS}
             ORDER BY name
         """
@@ -88,8 +88,8 @@ class DisplayData:
                 COALESCE(100*esxg / NULLIF(xg, 0), 0) AS espct,
                 COALESCE(100*ppxg / NULLIF(xg, 0), 0) AS pppct,
                 COALESCE(100*shxg / NULLIF(xg, 0), 0) AS shpct,
-                CAST(shots AS FLOAT)/gp AS shots_per_game,
-                100*xg/shots AS xg_per_shot
+                CAST(shots AS FLOAT) / NULLIF(gp, 0) AS shots_per_game,
+                100*xg / NULLIF(shots, 0) AS xg_per_shot
             FROM {Tables.PLAYER_STATS}
             ORDER BY diff DESC
         """
@@ -103,10 +103,10 @@ class DisplayData:
                 name, short_name,
                 pp_xg_for, pp_xg_against,
                 pp_time_for, pp_time_against,
-                pp_time_for / pp_xg_for AS time_per_xg_for,
-                pp_time_against / pp_xg_against AS time_per_xg_against,
-                3600 * pp_xg_for / pp_time_for AS xg_for_per_60_min,
-                3600 * pp_xg_against / pp_time_against AS xg_against_per_60_min
+                pp_time_for / NULLIF(pp_xg_for, 0) AS time_per_xg_for,
+                pp_time_against / NULLIF(pp_xg_against, 0) AS time_per_xg_against,
+                3600 * pp_xg_for / NULLIF(pp_time_for, 0) AS xg_for_per_60_min,
+                3600 * pp_xg_against / NULLIF(pp_time_against, 0) AS xg_against_per_60_min
             FROM {Tables.POWERPLAY_XG}
         """
         return _self._df_store.load_data(query)

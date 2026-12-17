@@ -2,7 +2,6 @@ from typing import TYPE_CHECKING
 import streamlit as st
 
 from . import pages
-from config import SEASON
 
 if TYPE_CHECKING:
     from display_queries import DisplayData
@@ -33,6 +32,8 @@ class UI:
                 page = pages.SpecialTeams(self._display_data)
             case 'Player Stats':
                 page = pages.PlayerStats(self._display_data)
+            case _:
+                raise ValueError(f'Unknown page: {selected_page}')
 
         layout.render_header(page.get_title())
         page.render()

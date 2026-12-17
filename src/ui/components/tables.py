@@ -1,3 +1,4 @@
+from __future__ import annotations
 from typing import TYPE_CHECKING
 import streamlit as st
 
@@ -29,7 +30,7 @@ def player_dataframe(df: pd.DataFrame, fields: list[str], key:str, column_config
         col: '{:,.2f}'
         for col in df.select_dtypes(include='float').columns
     }
-    df = df[fields]
+    df = df[fields].copy()
     width = sum(col['width'] for col in column_config.values()) if column_config is not None else 600
 
     if 'position' in fields:

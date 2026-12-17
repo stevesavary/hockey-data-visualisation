@@ -51,8 +51,8 @@ class SpecialTeams(Page):
             self.df_gf_vs_ga['name'], 
             self.df_gf_vs_ga['xg_for_per_60_min'], 
             self.df_gf_vs_ga['xg_against_per_60_min'],
-            'PPG For',
-            'PPG Against'
+            'PPxG For',
+            'PPxG Against'
         )
 
     
@@ -64,7 +64,7 @@ class SpecialTeams(Page):
             st.pyplot(self.special_team_scatter_plot, width='stretch')
 
         with right_col:
-            st.markdown('<h5 style="text-align: center;">Power Play Goals For per 60 Minutes vs Power Play Goals Against per 60 Minutes</h5>', unsafe_allow_html=True)
+            st.markdown('<h5 style="text-align: center;">PP Expected Goals For per 60 Minutes vs PP Expected Goals Against per 60 Minutes</h5>', unsafe_allow_html=True)
             st.pyplot(self.goal_diff_plot)
 
 

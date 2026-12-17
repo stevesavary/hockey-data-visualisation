@@ -1,3 +1,4 @@
+from __future__ import annotations
 from typing import TYPE_CHECKING
 from matplotlib.figure import Figure
 import numpy as np
@@ -45,7 +46,7 @@ def team_scatterplot(x: pd.Series, y: pd.Series, img: pd.Series, x_label: str=''
     ax.axhline(y.mean(), linestyle='--', linewidth=1, alpha=0.7)
     ax.text(1, y.mean(), 'League Average', transform=ax.get_yaxis_transform(), ha='right', va='bottom', fontsize=5, alpha=0.7)
 
-    plt.tight_layout()
+    fig.tight_layout()
     return fig
 
 
@@ -59,23 +60,24 @@ def player_scatterplot(x: pd.Series, y: pd.Series, labels: pd.Series, show_x_y_l
     # - Top 8 in y
     # - Among the 15 players the furthest away from the x=y line, corrected to account for their ranges
     # - Among the top 10 players in x*y, corrected to account for their range (to show the top right corner data points)
-    x_range = x.max() - x.min()
-    y_range = y.max() - y.min()
-    range_ratio = y_range / x_range
-    points_to_label = set()
-    deviation = np.abs(np.array(y) - np.array(x)*range_ratio)
-    points_to_label.update(np.argsort(deviation)[-15:])
-    points_to_label.update(np.argsort(x)[-8:])
-    points_to_label.update(np.argsort(y)[-8:])
-    points_to_label.update(np.argsort((x/x_range)*(y/y_range))[-10:])
+    x_range = np.ptp(x)
+    y_range = np.ptp(y)
+    if x_range != 0 and y_range != 0:
+        range_ratio = y_range / x_range
+        points_to_label = set()
+        deviation = np.abs(np.array(y) - np.array(x)*range_ratio)
+        points_to_label.update(np.argsort(deviation)[-15:])
+        points_to_label.update(np.argsort(x)[-8:])
+        points_to_label.update(np.argsort(y)[-8:])
+        points_to_label.update(np.argsort((x/x_range)*(y/y_range))[-10:])
 
-    for index in points_to_label:
-        ax.annotate(
-            labels[index], 
-            (x[index], y[index]), 
-            fontsize=4, xytext=(0, 2), 
-            textcoords='offset points', rotation=45
-        )
+        for index in points_to_label:
+            ax.annotate(
+                labels[index], 
+                (x[index], y[index]), 
+                fontsize=4, xytext=(0, 2), 
+                textcoords='offset points', rotation=45
+            )
 
     if show_x_y_line:
         ax.plot([0, max(x)], [0, max(x)], linestyle='--', linewidth=1, alpha=0.7)
@@ -99,7 +101,7 @@ def shot_scatterplot(x: pd.Series, y: pd.Series, colors: pd.Series, x_label: str
     ax.set_xlabel(x_label)
     ax.set_ylabel(y_label)
 
-    plt.tight_layout()
+    fig.tight_layout()
     return fig
 
 
@@ -169,7 +171,7 @@ def heat_map(x: pd.Series, y: pd.Series, weights: pd.Series, plot_bound: PlotBou
     ax.set_xticks([])
     ax.set_yticks([])
 
-    plt.tight_layout()
+    fig.tight_layout()
     return fig
 
 
@@ -188,7 +190,7 @@ def histogram(data: list[pd.Series], bins: list[float], labels: list[str], x_lab
     ax.set_ylabel(y_label)
     ax.legend()
 
-    plt.tight_layout()
+    fig.tight_layout()
     return fig
 
 
@@ -198,7 +200,7 @@ def bar_chart(categ: pd.Series, values: pd.Series) -> Figure:
     ax.bar(categ, values)
     ax.set_facecolor('#F1DDC6')
 
-    plt.tight_layout()
+    fig.tight_layout()
     return fig
 
 
@@ -219,7 +221,7 @@ def horizontal_bar_chart(categ: pd.Series, values: pd.Series) -> Figure:
         else:
              ax.text(1, y, f'{width:.1f}',va='center', ha='left')         
 
-    plt.tight_layout()
+    fig.tight_layout()
     return fig
 
 
@@ -263,5 +265,5 @@ def connected_dot_plot(categ: pd.Series, data_1: pd.Series, data_2: pd.Series, d
         loc='lower right'
     )
 
-    plt.tight_layout()
+    fig.tight_layout()
     return fig

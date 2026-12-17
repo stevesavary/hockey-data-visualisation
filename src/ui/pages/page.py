@@ -6,7 +6,7 @@ if TYPE_CHECKING:
 
 
 """
-Root class of the different pages.
+Base class of the different pages.
 """
 class Page(ABC):
     def __init__(self, display_data: DisplayData) -> None:
@@ -14,7 +14,7 @@ class Page(ABC):
 
     @abstractmethod
     def get_title(self) -> str:
-        pass
+        ...
 
     def render(self) -> None:
         self.get_data()
@@ -23,12 +23,12 @@ class Page(ABC):
 
     @abstractmethod
     def get_data(self) -> None:
-        pass
+        ...
 
     @abstractmethod
     def get_components(self) -> None:
-        pass
+        ...
 
     @abstractmethod
     def render_layout(self) -> None:
-        pass
+        ...

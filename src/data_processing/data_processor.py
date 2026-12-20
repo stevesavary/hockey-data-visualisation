@@ -1,4 +1,5 @@
 from typing import TYPE_CHECKING
+from dataclasses import dataclass
 
 from db_manager import SQLConnectionManager, DataFrameStore
 from config import Tables
@@ -6,6 +7,40 @@ from .xg_calculator import XgCalculator
 
 if TYPE_CHECKING:
     from sqlite3 import Connection
+
+
+"""
+Class used to define the different areas used for the shots by location breakdown
+"""
+@dataclass
+class ShootArea:
+    top: float
+    bottom: float
+    left: float
+    right: float
+
+    def sql_condition(self) -> str:
+        return (
+            f'posYToGoal >= {self.bottom} '
+            f'AND posYToGoal < {self.top} '
+            f'AND posXToGoal >= {self.right} '
+            f'AND posXToGoal < {self.left}'
+        )
+
+
+# Definition of all the shooting areas
+# The left and right fields are defined as seen from the point of view of the attacking team
+SHOOT_AREAS: dict[str, ShootArea] = {
+    'Blue Line': ShootArea(top=18.5, bottom=16, right=-15, left=15),
+    'Top of Circles': ShootArea(top=16, bottom=10.5, right=-11, left=11),
+    'Left Wing': ShootArea(top=16, bottom=10.5, right=11, left=15),
+    'Right Wing': ShootArea(top=16, bottom=10.5, right=-15, left=-11),
+    'Left Circle': ShootArea(top=10.5, bottom=0, right=3, left=11),
+    'Right Circle': ShootArea(top=10.5, bottom=0, right=-11, left=-3),
+    'High Slot': ShootArea(top=10.5, bottom=6, right=-3, left=3),
+    'Low Slot': ShootArea(top=6, bottom=0, right=-3, left=3),
+    'Behind the Net': ShootArea(top=0, bottom=-4, right=-15, left=15),
+}
 
 
 """
@@ -128,16 +163,41 @@ class DataProcessor:
                     sit,
                     xG,
                     CASE
-                        WHEN posYToGoal BETWEEN 16 AND 18.5 THEN 'BL'
-                        WHEN posYToGoal BETWEEN 0 AND 6 AND posXToGoal BETWEEN -2.5 AND 2.5 THEN 'LS'
-                        WHEN posYToGoal BETWEEN 6 AND 10.5 AND posXToGoal BETWEEN -7 AND 7 THEN 'HS'
-                        ELSE 'OTHER'
-                    END AS pos
+                        {'\n'.join(f"WHEN {area.sql_condition()} THEN '{field}'" for field, area in SHOOT_AREAS.items())}
+                        ELSE 'Other Locations'
+                    END AS location
                 FROM {Tables.PROCESSED_SHOT}
             )
             SELECT
                 team_id,
-                'Total' AS shotType,
+                NULL AS sit,
+                location,
+                COUNT(*) AS shots,
+                SUM(CASE WHEN type = 'MISS' THEN 1 ELSE 0 END) AS miss,
+                SUM(CASE WHEN type = 'SOG' THEN 1 ELSE 0 END) AS saves,
+                SUM(CASE WHEN type = 'POST' THEN 1 ELSE 0 END) AS posts,
+                SUM(CASE WHEN type = 'GOAL' THEN 1 ELSE 0 END) AS goals,
+                SUM(xG) AS xg
+            FROM shot_data
+            GROUP BY team_id, location
+            UNION ALL
+            SELECT
+                team_id,
+                sit,
+                location,
+                COUNT(*) AS shots,
+                SUM(CASE WHEN type = 'MISS' THEN 1 ELSE 0 END) AS miss,
+                SUM(CASE WHEN type = 'SOG' THEN 1 ELSE 0 END) AS saves,
+                SUM(CASE WHEN type = 'POST' THEN 1 ELSE 0 END) AS posts,
+                SUM(CASE WHEN type = 'GOAL' THEN 1 ELSE 0 END) AS goals,
+                SUM(xG) AS xg
+            FROM shot_data
+            GROUP BY team_id, location, sit
+            UNION ALL
+            SELECT
+                team_id,
+                NULL AS sit,
+                'Total' AS location,
                 COUNT(*) AS shots,
                 SUM(CASE WHEN type = 'MISS' THEN 1 ELSE 0 END) AS miss,
                 SUM(CASE WHEN type = 'SOG' THEN 1 ELSE 0 END) AS saves,
@@ -149,11 +209,8 @@ class DataProcessor:
             UNION ALL
             SELECT
                 team_id,
-                CASE
-                    WHEN sit = 'EQ' THEN 'Even Strength'
-                    WHEN sit = 'PP' THEN 'Power Play'
-                    WHEN sit = 'PK' THEN 'Shorthanded'
-                END AS shotType,
+                sit,
+                'Total' AS location,
                 COUNT(*) AS shots,
                 SUM(CASE WHEN type = 'MISS' THEN 1 ELSE 0 END) AS miss,
                 SUM(CASE WHEN type = 'SOG' THEN 1 ELSE 0 END) AS saves,
@@ -161,24 +218,7 @@ class DataProcessor:
                 SUM(CASE WHEN type = 'GOAL' THEN 1 ELSE 0 END) AS goals,
                 SUM(xG) AS xg
             FROM shot_data
-            GROUP BY team_id, shotType
-            UNION ALL
-            SELECT
-                team_id,
-                CASE
-                    WHEN pos = 'BL' THEN 'Blue Line'
-                    WHEN pos = 'LS' THEN 'Low Slot'
-                    WHEN pos = 'HS' THEN 'High Slot'
-                    ELSE 'Other Locations'
-                END AS shotType,
-                COUNT(*) AS shots,
-                SUM(CASE WHEN type = 'MISS' THEN 1 ELSE 0 END) AS miss,
-                SUM(CASE WHEN type = 'SOG' THEN 1 ELSE 0 END) AS saves,
-                SUM(CASE WHEN type = 'POST' THEN 1 ELSE 0 END) AS posts,
-                SUM(CASE WHEN type = 'GOAL' THEN 1 ELSE 0 END) AS goals,
-                SUM(xG) AS xg
-            FROM shot_data
-            GROUP BY team_id, shotType
+            GROUP BY team_id, sit
         """,
 
         Tables.POWERPLAY_XG: f"""

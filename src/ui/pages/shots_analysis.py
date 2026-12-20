@@ -17,7 +17,7 @@ class ShotsAnalysis(Page):
     PLOT_BOUND = components.PlotBounds(left=0, right=30, bottom=0, top=24)
 
     def get_title(self) -> str:
-        return 'Shots Analysis (Non Empty Net Shots Only)'
+        return 'Shots Analysis'
 
 
     def render(self) -> None:
@@ -35,7 +35,9 @@ class ShotsAnalysis(Page):
         self.df_shot_off_zone = self.df_shot[self.df_shot['posY'] <= self.PLOT_BOUND.top]
 
         self.df_shot_breakdown = self._display_data.get_shot_breakdown()
-        self.df_bar_chart = self.df_shot_breakdown[self.df_shot_breakdown['shotType'].isin(['Blue Line', 'Low Slot', 'High Slot'])]
+        self.df_bar_chart = self.df_shot_breakdown[self.df_shot_breakdown['location'].isin(
+            ['Blue Line', 'Top of Circles', 'Left Wing', 'Right Wing', 'Left Circle', 'Right Circle', 'High Slot', 'Low Slot', 'Behind the Net']
+        )]
 
 
     def get_components(self) -> None:
@@ -66,22 +68,31 @@ class ShotsAnalysis(Page):
             x=self.df_shot_off_zone['distance'], 
             y=self.df_shot_off_zone['xg'],
             colors=self.df_shot_off_zone['scatterplot_color'],
-            x_label='Shot Distance',
+            x_label='Distance to Net [m]',
             y_label='Expected Goals'
         )
         self.xg_bar_chart = components.bar_chart(
-            self.df_bar_chart['shotType'], 
+            self.df_bar_chart['location'], 
             self.df_bar_chart['xg_per_100_shot']
         )
 
 
     def apply_filter(self, team_filter: str | None, strength_filter: str | None) -> None:
+        if strength_filter is not None:
+            self.df_shot = self.df_shot[self.df_shot['sit'] == strength_filter]
+            self.df_shot_off_zone = self.df_shot_off_zone[self.df_shot_off_zone['sit'] == strength_filter]  
+            self.df_shot_breakdown = self.df_shot_breakdown[self.df_shot_breakdown['sit'] == strength_filter]
+        else:
+            self.df_shot_breakdown = self.df_shot_breakdown[self.df_shot_breakdown['sit'].isna()]
+
         if team_filter is not None:
             self.df_shot_off_zone = self.df_shot_off_zone[self.df_shot_off_zone['team_id'] == team_filter]
             self.df_shot = self.df_shot[self.df_shot['team_id'] == team_filter]
-            self.df_shot_breakdown = self.df_shot_breakdown[self.df_shot_breakdown['team_id'] == team_filter].drop('team_id', axis=1)
+            self.df_shot_breakdown = self.df_shot_breakdown[
+                self.df_shot_breakdown['team_id'] == team_filter
+            ].drop(['team_id', 'sit'], axis=1)
         else:
-            self.df_shot_breakdown = self.df_shot_breakdown.groupby('shotType', as_index=False, sort=False).agg(
+            self.df_shot_breakdown = self.df_shot_breakdown.groupby('location', as_index=False, sort=False).agg(
                 shots=('shots', 'sum'),
                 miss=('miss', 'sum'),
                 saves=('saves', 'sum'),
@@ -93,9 +104,9 @@ class ShotsAnalysis(Page):
             self.df_shot_breakdown['shooting_pct'] = 100 * self.df_shot_breakdown['goals'] / self.df_shot_breakdown['shots']
             self.df_shot_breakdown['xg_per_100_shot'] = 100 * self.df_shot_breakdown['xg'] / self.df_shot_breakdown['shots']
 
-        if strength_filter is not None:
-            self.df_shot = self.df_shot[self.df_shot['sit'] == strength_filter]
-            self.df_shot_off_zone = self.df_shot_off_zone[self.df_shot_off_zone['sit'] == strength_filter]  
+        self.df_bar_chart = self.df_shot_breakdown[self.df_shot_breakdown['location'].isin(
+            ['Blue Line', 'Top of Circles', 'Left Wing', 'Right Wing', 'Left Circle', 'Right Circle', 'High Slot', 'Low Slot', 'Behind the Net']
+        )]
 
 
     def render_filters(self) -> None:
@@ -118,12 +129,12 @@ class ShotsAnalysis(Page):
 
         with left_col:
             # Shots heat map
-            st.markdown('<h5 style="text-align: center;">Shots Heat Map</h5>', unsafe_allow_html=True)
+            st.markdown('<h5 style="text-align: center;">Shots Heat Map (Non Empty Net Shots Only)</h5>', unsafe_allow_html=True)
             st.pyplot(self.shots_heat_map)
 
         with right_col:
             # xG heat map
-            st.markdown('<h5 style="text-align: center;">Expected Goals per Shot Heat Map</h5>', unsafe_allow_html=True)
+            st.markdown('<h5 style="text-align: center;">Expected Goals per Shot Heat Map (Non Empty Net Shots Only)</h5>', unsafe_allow_html=True)
             st.pyplot(self.xg_heat_map)
 
         st.write('')
@@ -145,7 +156,7 @@ class ShotsAnalysis(Page):
         with left_col:
             # Shot breakdown table
             column_config={
-                'shotType': st.column_config.TextColumn(label='Breakdown', width=100),
+                'location': st.column_config.TextColumn(label='Location', width=120),
                 'shots': st.column_config.NumberColumn(label='Shots', width=60),
                 'miss': st.column_config.NumberColumn(label='Missed', width=60),
                 'saves': st.column_config.NumberColumn(label='Saved', width=60),

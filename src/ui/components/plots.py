@@ -199,6 +199,7 @@ def bar_chart(categ: pd.Series, values: pd.Series) -> Figure:
 
     ax.bar(categ, values)
     ax.set_facecolor('#F1DDC6')
+    ax.tick_params(axis='x', labelsize=5)
 
     fig.tight_layout()
     return fig

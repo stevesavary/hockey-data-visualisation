@@ -32,7 +32,8 @@ class DisplayData:
         query = f"""
             SELECT
                 team_id,
-                shotType,
+                sit,
+                location,
                 shots,
                 miss,
                 saves,

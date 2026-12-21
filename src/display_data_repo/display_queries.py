@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 """
 Class that provides the datasets required by the UI
 """
-class DisplayData:
+class DisplayDataRepo:
     def __init__(self, df_store: DataFrameStore) -> None:
         self._df_store = df_store
 

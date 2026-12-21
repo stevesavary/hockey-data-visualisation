@@ -7,7 +7,7 @@ from .page import Page
 from .. import components
 
 if TYPE_CHECKING:
-    from display_queries import DisplayData
+    from display_data_repo import DisplayDataRepo
 
 
 """
@@ -28,13 +28,13 @@ class ShotsAnalysis(Page):
 
 
     def get_data(self) -> None:
-        self.team_dict = self._display_data.get_team_data().set_index('name')['team_id'].to_dict()
+        self.team_dict = self._display_data_repo.get_team_data().set_index('name')['team_id'].to_dict()
 
-        self.df_shot = self._display_data.get_shot_data()
+        self.df_shot = self._display_data_repo.get_shot_data()
         self.df_shot['scatterplot_color'] = np.where(self.df_shot['type']=='GOAL', 'red', 'blue')
         self.df_shot_off_zone = self.df_shot[self.df_shot['posY'] <= self.PLOT_BOUND.top]
 
-        self.df_shot_breakdown = self._display_data.get_shot_breakdown()
+        self.df_shot_breakdown = self._display_data_repo.get_shot_breakdown()
         self.df_bar_chart = self.df_shot_breakdown[self.df_shot_breakdown['location'].isin(
             ['Blue Line', 'Top of Circles', 'Left Wing', 'Right Wing', 'Left Circle', 'Right Circle', 'High Slot', 'Low Slot', 'Behind the Net']
         )]

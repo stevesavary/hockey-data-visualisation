@@ -13,8 +13,8 @@ class TeamStats(Page):
 
 
     def get_data(self) -> None:
-        df_team_stats = self._display_data.get_team_data()
-        self.df_xg_standing = self._display_data.get_xg_standing()
+        df_team_stats = self._display_data_repo.get_team_data()
+        self.df_xg_standing = self._display_data_repo.get_xg_standing()
 
         self.df_scatter_plot_data = df_team_stats[['xgf_per_game', 'xga_per_game', 'shot_per_game', 'xg_per_shot', 'short_name']]
         self.df_bar_chart = df_team_stats[['name', 'xdiff']].sort_values(by='xdiff')

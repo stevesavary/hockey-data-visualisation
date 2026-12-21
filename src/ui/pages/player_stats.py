@@ -21,8 +21,8 @@ class PlayerStats(Page):
 
 
     def get_data(self) -> None:
-        self.team_dict = self._display_data.get_team_data().set_index('name')['team_id'].to_dict()
-        self.df_player_xg_total = self._display_data.get_player_xg_total()
+        self.team_dict = self._display_data_repo.get_team_data().set_index('name')['team_id'].to_dict()
+        self.df_player_xg_total = self._display_data_repo.get_player_xg_total()
 
 
     def get_components(self) -> None:

@@ -2,15 +2,15 @@ from typing import TYPE_CHECKING
 from abc import ABC, abstractmethod
 
 if TYPE_CHECKING:
-    from display_queries import DisplayData
+    from display_data_repo import DisplayDataRepo
 
 
 """
 Base class of the different pages.
 """
 class Page(ABC):
-    def __init__(self, display_data: DisplayData) -> None:
-        self._display_data = display_data
+    def __init__(self, display_data_repo: DisplayDataRepo) -> None:
+        self._display_data_repo = display_data_repo
 
     @abstractmethod
     def get_title(self) -> str:

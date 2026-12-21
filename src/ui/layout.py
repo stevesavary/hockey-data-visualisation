@@ -4,15 +4,15 @@ import streamlit as st
 from . import pages
 
 if TYPE_CHECKING:
-    from display_queries import DisplayData
+    from display_data_repo import DisplayDataRepo
 
 
 """
 Main class of the UI. It displays the main layout and handles page selection
 """
 class UI:
-    def __init__(self, display_data: DisplayData) -> None:
-        self._display_data = display_data
+    def __init__(self, display_data_repo: DisplayDataRepo) -> None:
+        self._display_data_repo = display_data_repo
 
 
     def show(self) -> None:
@@ -25,13 +25,13 @@ class UI:
         # Do not use a dictionary to match page names to class as it would instantiate every page every time the code is executed
         match selected_page:
             case 'Shots Analysis':
-                page = pages.ShotsAnalysis(self._display_data)
+                page = pages.ShotsAnalysis(self._display_data_repo)
             case 'Team Stats':
-                page = pages.TeamStats(self._display_data)
+                page = pages.TeamStats(self._display_data_repo)
             case 'Special Teams':
-                page = pages.SpecialTeams(self._display_data)
+                page = pages.SpecialTeams(self._display_data_repo)
             case 'Player Stats':
-                page = pages.PlayerStats(self._display_data)
+                page = pages.PlayerStats(self._display_data_repo)
             case _:
                 raise ValueError(f'Unknown page: {selected_page}')
 

@@ -15,7 +15,7 @@ class SpecialTeams(Page):
     def get_data(self) -> None:
         time_formatter = lambda x: f'{int(x) // 60:02d}:{int(x) % 60:02d}'
 
-        self.df_special_teams_stats = self._display_data.get_power_play_data()
+        self.df_special_teams_stats = self._display_data_repo.get_power_play_data()
         self.df_special_teams_stats['pp_time_for_formatted'] = self.df_special_teams_stats['pp_time_for'].apply(time_formatter)
         self.df_special_teams_stats['pp_time_against_formatted'] = self.df_special_teams_stats['pp_time_against'].apply(time_formatter)
         self.df_special_teams_stats['time_per_xg_for_formatted'] = self.df_special_teams_stats['time_per_xg_for'].apply(time_formatter)

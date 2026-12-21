@@ -4,7 +4,7 @@ import streamlit as st
 from db_manager import SQLConnectionManager, DataFrameStore
 from data_collection import DataIngestor
 from data_processing import DataProcessor
-from display_queries import DisplayData
+from display_data_repo import DisplayDataRepo
 from ui import UI
 from config import DB_PATH, SEASON
 
@@ -68,8 +68,8 @@ def init_app(db_path: str) -> DataFrameStore:
 def main():
     df_store = init_app(DB_PATH)
 
-    display_data = DisplayData(df_store)
-    ui = UI(display_data)
+    display_data_repo = DisplayDataRepo(df_store)
+    ui = UI(display_data_repo)
     ui.show()
 
 

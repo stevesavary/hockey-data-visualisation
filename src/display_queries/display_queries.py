@@ -78,21 +78,15 @@ class DisplayData:
 
 
     @st.cache_data
-    def get_player_data(_self) -> pd.DataFrame:
+    def get_player_xg_total(_self) -> pd.DataFrame:
         query = f"""
             SELECT 
-                first_name || " " || last_name AS name, position,
+                first_name || " " || last_name AS name, position, team_id,
                 shots, gp, g, xg, g-xg AS diff,
                 esg, esxg, esg-esxg AS esdiff,
                 ppg, ppxg, ppg-ppxg AS ppdiff,
-                shg, shxg, shg-shxg AS shdiff,
-                COALESCE(100*esxg / NULLIF(xg, 0), 0) AS espct,
-                COALESCE(100*ppxg / NULLIF(xg, 0), 0) AS pppct,
-                COALESCE(100*shxg / NULLIF(xg, 0), 0) AS shpct,
-                CAST(shots AS FLOAT) / NULLIF(gp, 0) AS shots_per_game,
-                100*xg / NULLIF(shots, 0) AS xg_per_shot
+                shg, shxg, shg-shxg AS shdiff
             FROM {Tables.PLAYER_STATS}
-            ORDER BY diff DESC
         """
         return _self._df_store.load_data(query)
 

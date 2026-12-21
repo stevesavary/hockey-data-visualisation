@@ -118,7 +118,7 @@ class ShotsAnalysis(Page):
 
         with right_filter:
             # Strength filter
-            strength_filter = components.strength_filter('heat_map')
+            strength_filter = components.strength_filter('strength_filter')
 
         st.write('')
         self.apply_filter(team_filter, strength_filter)

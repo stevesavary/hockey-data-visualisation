@@ -58,6 +58,11 @@ def team_scatterplot(x: pd.Series, y: pd.Series, img: pd.Series, x_label: str=''
 
 
 def player_scatterplot(x: pd.Series, y: pd.Series, labels: pd.Series, show_x_y_line: bool, x_label: str='', y_label: str='') -> Figure:
+    # Drop the dataframe index since the labelling requires a positional index
+    x = x.reset_index(drop=True)
+    y = y.reset_index(drop=True)
+    labels = labels.reset_index(drop=True)
+
     fig, ax = plt.subplots(figsize=(6, 4))
 
     ax.scatter(x, y, color="blue", alpha=0.6, marker='.')

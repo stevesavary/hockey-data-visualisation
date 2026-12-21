@@ -104,6 +104,7 @@ class DataProcessor:
                 {Tables.RAW_PLAYER}.first_name, 
                 {Tables.RAW_PLAYER}.last_name, 
                 {Tables.RAW_PLAYER}.position,
+                shot_stats.team_id,
                 shot_stats.g,
                 shot_stats.esg,
                 shot_stats.ppg,
@@ -117,7 +118,8 @@ class DataProcessor:
             FROM {Tables.RAW_PLAYER} 
             INNER JOIN (
                 SELECT 
-                    player_id, 
+                    player_id,
+                    team_id,
                     COUNT(CASE WHEN type='GOAL' THEN 1 END) AS g,
                     COUNT(CASE WHEN type='GOAL' AND sit='EQ' THEN 1 END) AS esg,
                     COUNT(CASE WHEN type='GOAL' AND sit='PP' THEN 1 END) AS ppg,
@@ -128,15 +130,16 @@ class DataProcessor:
                     SUM(CASE WHEN sit='PK' THEN xG END) AS shxg,
                     COUNT(*) AS shots
                 FROM {Tables.PROCESSED_SHOT}
-                GROUP BY player_id
-            ) shot_stats ON {Tables.RAW_PLAYER}.player_id=shot_stats.player_id
+                GROUP BY player_id, team_id
+            ) shot_stats ON {Tables.RAW_PLAYER}.player_id=shot_stats.player_id AND shot_stats.team_id = games.team_id
             INNER JOIN (
                 SELECT
                     player_id,
+                    team_id,
                     COUNT(*) AS gp
                 FROM {Tables.RAW_LINEUP}
-                GROUP BY player_id
-            ) games ON {Tables.RAW_PLAYER}.player_id=games.player_id
+                GROUP BY player_id, team_id
+            ) games ON {Tables.RAW_PLAYER}.player_id=games.player_id AND shot_stats.team_id = games.team_id
         """,
 
         Tables.XG_STANDINGS: f"""

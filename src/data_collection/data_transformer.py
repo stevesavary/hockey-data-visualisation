@@ -8,7 +8,7 @@ class DataTransformer:
     GAME_COLUMNS = ['game_id', 'home_team_id', 'away_team_id', 'home_score', 'away_score', 'is_overtime', 'home_pp_time', 'away_pp_time']
     SHOT_COLUMNS = ['game_id', 'team_id', 'pid', 'sec', 'time', 'type', 'sit', 'posX', 'posY']
     GK_ACTION_COLUMNS = ['game_id', 'teamId', 'time', 'action']
-    LINEUP_COLUMNS = ['game_id', 'player_id']
+    LINEUP_COLUMNS = ['game_id', 'team_id', 'player_id']
 
 
     def transform_games(self, all_game_data: list[dict]) -> pd.DataFrame:
@@ -81,13 +81,13 @@ class DataTransformer:
     def transform_lineups(self, all_game_data: list[dict]) -> pd.DataFrame:
         # Extract the list of players that played in the game from the lineup fields
         home_players = [
-            {'game_id': game_data['overview']['gameId'], 'player_id': player['playerId']}
+            {'game_id': game_data['overview']['gameId'], 'team_id': game_data['overview']['homeTeamId'], 'player_id': player['playerId']}
             for game_data in all_game_data 
             for line in game_data['lineupHome'] 
             for player in line['players']
         ]
         away_players = [
-            {'game_id': game_data['overview']['gameId'], 'player_id': player['playerId']}
+            {'game_id': game_data['overview']['gameId'], 'team_id': game_data['overview']['awayTeamId'], 'player_id': player['playerId']}
             for game_data in all_game_data 
             for line in game_data['lineupAway'] 
             for player in line['players']

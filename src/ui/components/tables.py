@@ -31,7 +31,7 @@ def player_dataframe(df: pd.DataFrame, fields: list[str], key:str, column_config
         for col in df.select_dtypes(include='float').columns
     }
     df = df[fields].copy()
-    width = sum(col['width'] for col in column_config.values()) if column_config is not None else 600
+    width = sum(col['width'] for col in column_config.values())+10 if column_config is not None else 600
 
     if 'position' in fields:
         position_filter_options = {

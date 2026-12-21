@@ -11,6 +11,13 @@ from matplotlib.ticker import MaxNLocator
 
 if TYPE_CHECKING:
     import pandas as pd
+
+
+BACKGROUND_COLOR = '#F1DDC6'
+BLUE = '#3498DB'
+ORANGE = '#F57B08'
+RED = '#E74C3C'
+GREEN = '#2ECC71'
     
 
 @dataclass
@@ -34,7 +41,7 @@ def team_scatterplot(x: pd.Series, y: pd.Series, img: pd.Series, x_label: str=''
         )
         ax.add_artist(annotation)
 
-    ax.set_facecolor('#F1DDC6')
+    ax.set_facecolor(BACKGROUND_COLOR)
     ax.grid(True, linestyle='--', linewidth=0.5, alpha=0.7)
     ax.set_xlim(x.min() * 0.98, x.max() * 1.02)
     ax.set_ylim(y.min() * 0.98, y.max() * 1.02)
@@ -82,7 +89,7 @@ def player_scatterplot(x: pd.Series, y: pd.Series, labels: pd.Series, show_x_y_l
     if show_x_y_line:
         ax.plot([0, max(x)], [0, max(x)], linestyle='--', linewidth=1, alpha=0.7)
         
-    ax.set_facecolor('#F1DDC6')
+    ax.set_facecolor(BACKGROUND_COLOR)
     ax.yaxis.set_major_locator(MaxNLocator(integer=True))
     ax.grid(True, linestyle='--', linewidth=0.5, alpha=0.7)
     ax.set_xlabel(x_label)
@@ -96,7 +103,7 @@ def shot_scatterplot(x: pd.Series, y: pd.Series, colors: pd.Series, x_label: str
 
     ax.scatter(x, y, color=colors, alpha=0.6, marker='.')
 
-    ax.set_facecolor('#F1DDC6')
+    ax.set_facecolor(BACKGROUND_COLOR)
     ax.grid(True, linestyle='--', linewidth=0.5, alpha=0.7)
     ax.set_xlabel(x_label)
     ax.set_ylabel(y_label)
@@ -184,7 +191,7 @@ def histogram(data: list[pd.Series], bins: list[float], labels: list[str], x_lab
         stacked=True,
         label=labels
     )
-    ax.set_facecolor('#F1DDC6')
+    ax.set_facecolor(BACKGROUND_COLOR)
     ax.grid(True, linestyle='--', linewidth=0.5, alpha=0.7)
     ax.set_xlabel(x_label)
     ax.set_ylabel(y_label)
@@ -198,7 +205,7 @@ def bar_chart(categ: pd.Series, values: pd.Series) -> Figure:
     fig, ax = plt.subplots(figsize=(6, 4))
 
     ax.bar(categ, values)
-    ax.set_facecolor('#F1DDC6')
+    ax.set_facecolor(BACKGROUND_COLOR)
     ax.tick_params(axis='x', labelsize=5)
 
     fig.tight_layout()
@@ -208,10 +215,10 @@ def bar_chart(categ: pd.Series, values: pd.Series) -> Figure:
 def horizontal_bar_chart(categ: pd.Series, values: pd.Series) -> Figure:
     fig, ax = plt.subplots(figsize=(6, 4))
 
-    colors = ['#2ECC71' if v > 0 else '#E74C3C' for v in values]
+    colors = [GREEN if v > 0 else RED for v in values]
 
     bars = ax.barh(categ, values, color=colors)
-    ax.set_facecolor('#F1DDC6')
+    ax.set_facecolor(BACKGROUND_COLOR)
     ax.grid(axis='x', linestyle='--', linewidth=0.5, alpha=0.7)
 
     for bar in bars:
@@ -230,7 +237,7 @@ def connected_dot_plot(categ: pd.Series, data_1: pd.Series, data_2: pd.Series, d
     fig, ax = plt.subplots(figsize=(6, 4))
 
     for name, value_1, value_2 in zip(categ, data_1, data_2):
-        color = ('#2ECC71' if value_1 > value_2 else '#E74C3C')
+        color = (GREEN if value_1 > value_2 else RED)
 
         # Connecting line
         ax.plot(
@@ -243,25 +250,25 @@ def connected_dot_plot(categ: pd.Series, data_1: pd.Series, data_2: pd.Series, d
         # Markers
         ax.scatter(
             value_1, name,
-            color='#3498DB',
+            color=BLUE,
             s=65,
             zorder=2
         )
         ax.scatter(
             value_2, name,
-            color='#F57B08',
+            color=ORANGE,
             s=65,
             zorder=2
         )
 
-    ax.set_facecolor('#F1DDC6')
+    ax.set_facecolor(BACKGROUND_COLOR)
     ax.grid(axis='x', linestyle='--', linewidth=0.5, alpha=0.7)
     ax.legend(
         handles=[
             Line2D([], [], marker='o', color='w',
-                    markerfacecolor='#3498DB', label=data_1_legend),
+                    markerfacecolor=BLUE, label=data_1_legend),
             Line2D([], [], marker='o', color='w',
-                    markerfacecolor='#F57B08', label=data_2_legend)
+                    markerfacecolor=ORANGE, label=data_2_legend)
         ],
         loc='lower right'
     )

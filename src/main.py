@@ -44,11 +44,7 @@ st.markdown(
 
 
 @st.cache_resource
-def init_app() -> DataFrameStore:
-    if 'season' not in st.session_state:
-        st.session_state['season'] = DEFAULT_SEASON
-
-    season = st.session_state['season']
+def init_app(season: int) -> DataFrameStore:
     db_path = get_db_path(st.session_state['season'])
 
     connection_manager = SQLConnectionManager(db_path)
@@ -74,7 +70,11 @@ def init_app() -> DataFrameStore:
 
 
 def main():
-    df_store = init_app()
+    if 'season' not in st.session_state:
+        st.session_state['season'] = DEFAULT_SEASON
+
+    season = st.session_state['season']
+    df_store = init_app(season)
 
     display_data_repo = DisplayDataRepo(df_store)
     ui = UI(display_data_repo)

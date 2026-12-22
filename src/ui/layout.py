@@ -1,6 +1,7 @@
 from typing import TYPE_CHECKING
 import streamlit as st
 
+from config import AVAILABLE_SEASONS
 from . import pages
 
 if TYPE_CHECKING:
@@ -52,6 +53,12 @@ class Layout:
 
 
     def render_sidebar(self) -> str:
+        st.sidebar.selectbox(
+            label='Season',
+            options=AVAILABLE_SEASONS,
+            key='season'
+        )
+
         return st.sidebar.radio(
                 'Navigation',
                 ['Shots Analysis', 'Team Stats', 'Special Teams', 'Player Stats']

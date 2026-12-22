@@ -16,7 +16,6 @@ class DisplayDataRepo:
         self._df_store = df_store
 
 
-    @st.cache_data
     def get_shot_data(_self) -> pd.DataFrame:
         query = f"""
             SELECT
@@ -27,7 +26,6 @@ class DisplayDataRepo:
         return _self._df_store.load_data(query)
 
 
-    @st.cache_data
     def get_shot_breakdown(_self) -> pd.DataFrame:
         query = f"""
             SELECT
@@ -48,7 +46,6 @@ class DisplayDataRepo:
         return _self._df_store.load_data(query)
 
 
-    @st.cache_data
     def get_team_data(_self) -> pd.DataFrame:
         query = f"""
             SELECT 
@@ -64,7 +61,6 @@ class DisplayDataRepo:
         return _self._df_store.load_data(query)
 
 
-    @st.cache_data
     def get_xg_standing(_self) -> pd.DataFrame:
         query = f"""
             SELECT
@@ -77,7 +73,6 @@ class DisplayDataRepo:
         return _self._df_store.load_data(query)
 
 
-    @st.cache_data
     def get_player_xg_total(_self) -> pd.DataFrame:
         query = f"""
             SELECT 
@@ -91,7 +86,6 @@ class DisplayDataRepo:
         return _self._df_store.load_data(query)
 
 
-    @st.cache_data
     def get_power_play_data(_self) -> pd.DataFrame:
         query = f"""
             SELECT

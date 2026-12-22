@@ -5,16 +5,17 @@ from http_client import HttpClient
 
 
 class ApiClient:
-    def __init__(self):
+    def __init__(self, season: int):
+        self._season = season
         self._http_client = HttpClient()
 
 
     def get_teams(self) -> list[dict[str, Any]]:
-        return self._http_client.fetch_payload(TEAMS_API_URL)
+        return self._http_client.fetch_payload(f'{TEAMS_API_URL}?season={self._season}')
 
 
     def get_players(self) -> list[dict[str, Any]]:
-        return self._http_client.fetch_payload(PLAYERS_API_URL)
+        return self._http_client.fetch_payload(f'{PLAYERS_API_URL}?season={self._season}')
 
 
     """

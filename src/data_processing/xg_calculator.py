@@ -1,10 +1,9 @@
 import pandas as pd
 import numpy as np
-import math
 import joblib
 
 from db_manager import DataFrameStore
-from config import Tables, SEASON
+from config import Tables
 
 
 POSX_GOAL = 15
@@ -199,21 +198,21 @@ class XgCalculator:
     """
     Get the path to the xG model
     """
-    def _get_model_path(self) -> str:
-        model_file_name = f'xg_model_{SEASON}'
+    def _get_model_path(self, season: int) -> str:
+        model_file_name = f'xg_model_{season}'
         return f'model/{model_file_name}.joblib'
 
 
     """
     Add xG value to every shot stored in the shot table.
     """
-    def calculate_xg(self) -> None:
+    def calculate_xg(self, season: int) -> None:
         df_shots, df_gk_changes = self._load_data()
 
         self._shot_feature_engineer = ShotFeatureEngineer()
         df_processed_shots = self._shot_feature_engineer.preprocess_data(df_shots, df_gk_changes)
 
-        xg_model = XgModel(self._get_model_path())
+        xg_model = XgModel(self._get_model_path(season))
         xg_calc = xg_model.predict(df_processed_shots[FEATURE_COLUMNS])
         df_processed_shots['xg'] = xg_calc
 

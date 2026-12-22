@@ -6,7 +6,9 @@ from data_collection import DataIngestor
 from data_processing import DataProcessor
 from display_data_repo import DisplayDataRepo
 from ui import UI
-from config import DB_PATH, SEASON
+from config import get_db_path, DEFAULT_SEASON
+
+SEASON = 2027
 
 st.markdown(
     f"""
@@ -42,7 +44,13 @@ st.markdown(
 
 
 @st.cache_resource
-def init_app(db_path: str) -> DataFrameStore:
+def init_app() -> DataFrameStore:
+    if 'season' not in st.session_state:
+        st.session_state['season'] = DEFAULT_SEASON
+
+    season = st.session_state['season']
+    db_path = get_db_path(st.session_state['season'])
+
     connection_manager = SQLConnectionManager(db_path)
     df_store = DataFrameStore(connection_manager)
 
@@ -55,18 +63,18 @@ def init_app(db_path: str) -> DataFrameStore:
     process = '--process' in sys.argv or not processed_data_available_in_db or get_from_api
 
     if get_from_api:
-        data_ingestor = DataIngestor(df_store)
+        data_ingestor = DataIngestor(df_store, season)
         data_ingestor.get_data_from_api(download_all)
 
     if process:
         data_processor = DataProcessor(connection_manager, df_store)
-        data_processor.generate_tables()
+        data_processor.generate_tables(season)
 
     return df_store
 
 
 def main():
-    df_store = init_app(DB_PATH)
+    df_store = init_app()
 
     display_data_repo = DisplayDataRepo(df_store)
     ui = UI(display_data_repo)

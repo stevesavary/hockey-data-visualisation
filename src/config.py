@@ -1,8 +1,6 @@
 from typing import Final
+from pathlib import Path
 
-SEASON: Final[int] = 2027
-DB_PATH: Final[str] = f'db/data_{SEASON}.db'
-GAMES_PER_SEASON: Final[int] = 364
 
 # Database tables names
 class Tables:
@@ -25,3 +23,10 @@ TEAMS_API_URL: Final[str] = 'https://www.nationalleague.ch/api/teams'
 PLAYERS_API_URL: Final[str] = 'https://www.nationalleague.ch/api/player'
 GAMES_API_URL: Final[str] = 'https://www.nationalleague.ch/api/games/'
 BASE_GAME_ID: Final[str] = '1105000'
+
+AVAILABLE_SEASONS: Final[list[int]] = [2025, 2026, 2027]
+DEFAULT_SEASON: Final[int] = 2027
+GAMES_PER_SEASON: Final[int] = 364
+
+def get_db_path(season: int) -> Path:
+    return Path(f'db/data_{season}.db')

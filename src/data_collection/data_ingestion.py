@@ -2,7 +2,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 import pandas as pd
 
-from config import Tables, SEASON, BASE_GAME_ID, GAMES_PER_SEASON
+from config import Tables, BASE_GAME_ID, GAMES_PER_SEASON
 from .api_client import ApiClient
 from .data_transformer import DataTransformer
 
@@ -14,9 +14,10 @@ if TYPE_CHECKING:
 Class the handles the downloading of raw data from the public API
 """
 class DataIngestor:
-    def __init__(self, df_store: DataFrameStore) -> None:
+    def __init__(self, df_store: DataFrameStore, season: int) -> None:
         self._df_store = df_store
-        self._api_client = ApiClient()
+        self._season = season
+        self._api_client = ApiClient(season)
         self._data_transformer = DataTransformer()
 
 
@@ -41,7 +42,7 @@ class DataIngestor:
     depending on the download_all parameters
     """
     def get_games_to_download(self, download_all: bool) -> list[str]:
-        game_id_range = str(SEASON) + BASE_GAME_ID
+        game_id_range = str(self._season) + BASE_GAME_ID
         all_game_id = [f'{game_id_range}{game_num:03d}' for game_num in range(1, GAMES_PER_SEASON + 1)]
 
         if download_all:

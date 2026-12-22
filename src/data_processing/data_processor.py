@@ -338,9 +338,9 @@ class DataProcessor:
     """
     Calculate the expected goal value of every shot and then creates all the processed data tables
     """
-    def generate_tables(_self) -> None:
+    def generate_tables(_self, season: int) -> None:
         print('Calculating expected goals')
         xg_calc = XgCalculator(_self._df_store)
-        xg_calc.calculate_xg()
+        xg_calc.calculate_xg(season)
 
         _self._create_all_tables()

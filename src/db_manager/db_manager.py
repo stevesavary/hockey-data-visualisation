@@ -8,8 +8,8 @@ from typing import Iterator
 Class that handle the SQLite database and provides connections
 """
 class SQLConnectionManager:
-    def __init__(self, db_path: str) -> None:
-        self.db_path = Path(db_path)
+    def __init__(self, db_path: Path) -> None:
+        self.db_path = db_path
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
 
 

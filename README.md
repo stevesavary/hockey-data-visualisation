@@ -243,3 +243,25 @@ The coordinates are in metres, and the origin is the centre of the net. The side
 #### Expected Goals per 100 Shots Bar Chart
 
 This chart offers a visualistion of the `xG / 100 Shots` column from the shots breakdown table.
+
+### Team Stats Page
+
+The team stats page shows team comparison plots and charts:
+
+#### Expected Goals For vs Expected Goals Against Scatter Plot
+Every team is plotted according to its xG for per game and expected goals against per game. Two dotted lines indicate the league averages.
+
+#### Shots per Game vs Expected Goals per 100 Shot Scatter Plot
+Every team is plotted according to its shots per game and xG per 100 shots. Two dotted lines indicate the league averages.
+
+#### Expected Goal Difference per Team Horizontal Bar Chart
+This chart shows every team's expected goal difference, ranked by expected goal difference (i.e. total expected goals for minus total expected goals against). Teams with a positive expected goal difference appear in green, teams with a negative expected goal difference appear in red.
+
+#### Actual Goal Difference vs Expected Goal Difference Connected Dot Plot
+This plot provides a visualisation of each team's actual goal difference (blue dot) versus its expected goal difference (orange dot). Green connectors mean that the team is outperforming its expected goal difference while red connectors show teams that are underperforming.
+
+#### Actual Goals vs Expected Goals Table
+A table of that recapitulates every team's actual and expected goals scored, allowed, and goal difference. Teams can be ranked by clicking on the column headers.
+
+#### Expected Standings
+The league standings according to expected goals. Teams that have more expected goals than their opponent during a given game are awarded a win. Note that ties are not counted. The reason for this decision is that the only situation where it could potentially happen is when shot statistics are not recorded during a game.

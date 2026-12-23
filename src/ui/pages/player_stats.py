@@ -13,50 +13,43 @@ class PlayerStats(Page):
         return 'Player Statistics'
 
 
-    def render(self) -> None:
-        self.get_data()
-        self.render_filters()
-        self.get_components()
-        self.render_layout()
-
-
     def get_data(self) -> None:
-        self.team_dict = self._display_data_repo.get_team_data().set_index('name')['team_id'].to_dict()
-        self.df_player_xg_total = self._display_data_repo.get_player_xg_total()
+        self._team_dict = self._display_data_repo.get_team_data().set_index('name')['team_id'].to_dict()
+        self._df_player_xg_total = self._display_data_repo.get_player_xg_total()
 
 
     def get_components(self) -> None:
-        self.g_vs_xg_scatterplot = components.player_scatterplot(
-            x=self.df_player_xg_total['xg'], 
-            y=self.df_player_xg_total['g'], 
-            labels=self.df_player_xg_total['name'],
+        self._g_vs_xg_scatterplot = components.player_scatterplot(
+            x=self._df_player_xg_total['xg'], 
+            y=self._df_player_xg_total['g'], 
+            labels=self._df_player_xg_total['name'],
             show_x_y_line=True,
             x_label='Expected Goals', 
             y_label='Actual Goals'
         )
-        self.s_vs_xg_scatterplot = components.player_scatterplot(
-            x=self.df_player_xg_total['shots_per_game'], 
-            y=self.df_player_xg_total['xg_per_shot'], 
-            labels=self.df_player_xg_total['name'],
+        self._s_vs_xg_scatterplot = components.player_scatterplot(
+            x=self._df_player_xg_total['shots_per_game'], 
+            y=self._df_player_xg_total['xg_per_shot'], 
+            labels=self._df_player_xg_total['name'],
             show_x_y_line=False,
             x_label='Shots per Game', 
             y_label='Expected Goals per 100 shots'
         )
 
 
-    def apply_filter(self, team_filter: str | None, strength_filter: str | None) -> None:
+    def apply_filters(self) -> None:
         # Apply team filter
-        if team_filter is not None:
-            self.df_player_xg_total = self.df_player_xg_total[self.df_player_xg_total['team_id'] == team_filter]
+        if self._team_filter is not None:
+            self._df_player_xg_total = self._df_player_xg_total[self._df_player_xg_total['team_id'] == self._team_filter]
         else:
-            self.df_player_xg_total = self.df_player_xg_total.groupby(['name', 'position'], as_index=False).sum(numeric_only=True)
+            self._df_player_xg_total = self._df_player_xg_total.groupby(['name', 'position'], as_index=False).sum(numeric_only=True)
 
         # Create strength breakdown dataframe before applying strength filter since it wouldn't make sense to filter it by strength
-        self.df_strength_breakdown = self.df_player_xg_total.copy()
-        self.df_strength_breakdown['espct'] = (100 * self.df_player_xg_total['esxg'] / self.df_player_xg_total['xg'].replace(0, np.nan)).fillna(0)
-        self.df_strength_breakdown['pppct'] = (100 * self.df_player_xg_total['ppxg'] / self.df_player_xg_total['xg'].replace(0, np.nan)).fillna(0)
-        self.df_strength_breakdown['shpct'] = (100 * self.df_player_xg_total['shxg'] / self.df_player_xg_total['xg'].replace(0, np.nan)).fillna(0)
-        self.df_strength_breakdown = self.df_strength_breakdown.sort_values(by='xg', ascending=False)
+        self._df_strength_breakdown = self._df_player_xg_total.copy()
+        self._df_strength_breakdown['espct'] = (100 * self._df_player_xg_total['esxg'] / self._df_player_xg_total['xg'].replace(0, np.nan)).fillna(0)
+        self._df_strength_breakdown['pppct'] = (100 * self._df_player_xg_total['ppxg'] / self._df_player_xg_total['xg'].replace(0, np.nan)).fillna(0)
+        self._df_strength_breakdown['shpct'] = (100 * self._df_player_xg_total['shxg'] / self._df_player_xg_total['xg'].replace(0, np.nan)).fillna(0)
+        self._df_strength_breakdown = self._df_strength_breakdown.sort_values(by='xg', ascending=False)
 
         # Use strength filter to move goal, xg and difference values to the g, xg and diff columns
         strength_fields = {
@@ -65,15 +58,15 @@ class PlayerStats(Page):
             'PP': ['ppg', 'ppxg', 'ppdiff'],
             'PK': ['shg', 'shxg', 'shdiff']
         }
-        g_field, xg_field, diff_field = strength_fields[strength_filter]
-        self.df_player_xg_total['g'] = self.df_player_xg_total[g_field]
-        self.df_player_xg_total['xg'] = self.df_player_xg_total[xg_field]
-        self.df_player_xg_total['diff'] = self.df_player_xg_total[diff_field]
+        g_field, xg_field, diff_field = strength_fields[self._strength_filter]
+        self._df_player_xg_total['g'] = self._df_player_xg_total[g_field]
+        self._df_player_xg_total['xg'] = self._df_player_xg_total[xg_field]
+        self._df_player_xg_total['diff'] = self._df_player_xg_total[diff_field]
 
         # Create the shots per game and xg per shots columns
-        self.df_player_xg_total['shots_per_game'] = (self.df_player_xg_total['shots'] / self.df_player_xg_total['gp'].replace(0, np.nan)).fillna(0)
-        self.df_player_xg_total['xg_per_shot'] = (100 * self.df_player_xg_total['xg'] / self.df_player_xg_total['shots'].replace(0, np.nan)).fillna(0)
-        self.df_player_xg_total = self.df_player_xg_total.sort_values(by='diff', ascending=False)
+        self._df_player_xg_total['shots_per_game'] = (self._df_player_xg_total['shots'] / self._df_player_xg_total['gp'].replace(0, np.nan)).fillna(0)
+        self._df_player_xg_total['xg_per_shot'] = (100 * self._df_player_xg_total['xg'] / self._df_player_xg_total['shots'].replace(0, np.nan)).fillna(0)
+        self._df_player_xg_total = self._df_player_xg_total.sort_values(by='diff', ascending=False)
 
 
     def render_filters(self) -> None:
@@ -81,14 +74,13 @@ class PlayerStats(Page):
 
         with left_filter:
             # Team filter
-            team_filter = components.dropdown_filter(self.team_dict, 'All Teams', 150, 'team_filter')
+            self._team_filter = components.dropdown_filter(self._team_dict, 'All Teams', 150, 'team_filter')
 
         with right_filter:
             # Strength filter
-            strength_filter = components.strength_filter('strength_filter')
+            self._strength_filter = components.strength_filter('strength_filter')
 
         st.write('')
-        self.apply_filter(team_filter, strength_filter)
 
     
     def render_layout(self) -> None:
@@ -97,12 +89,12 @@ class PlayerStats(Page):
         with left_col:
             # Actual Goals vs Expected Goals Scatter Plot
             st.markdown('<h5 style="text-align: center;">Actual Goals vs Expected Goals for Every Player</h5>', unsafe_allow_html=True)
-            st.pyplot(self.g_vs_xg_scatterplot)
+            st.pyplot(self._g_vs_xg_scatterplot)
 
         with right_col:
             # Shots vs xG Scatter Plot
             st.markdown('<h5 style="text-align: center;">Shots per Game vs Expected Goals per 100 Shot</h5>', unsafe_allow_html=True)
-            st.pyplot(self.s_vs_xg_scatterplot)
+            st.pyplot(self._s_vs_xg_scatterplot)
 
         left_col, right_col = st.columns([1, 1], gap='large')
 
@@ -119,7 +111,7 @@ class PlayerStats(Page):
                 'diff': st.column_config.NumberColumn(label='G-xG', width=100),
             }
             components.player_dataframe(
-                df=self.df_player_xg_total,
+                df=self._df_player_xg_total,
                 fields=['name', 'position', 'gp', 'g', 'xg', 'diff'],
                 key='xgtot', 
                 column_config=column_config
@@ -138,7 +130,7 @@ class PlayerStats(Page):
                 'shpct': st.column_config.NumberColumn(label='SH xG %', width=70),
             }
             components.player_dataframe(
-                df=self.df_strength_breakdown, 
+                df=self._df_strength_breakdown, 
                 fields=['name', 'position', 'xg', 'espct', 'pppct', 'shpct'], 
                 key='xgpct', 
                 column_config=column_config

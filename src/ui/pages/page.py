@@ -18,8 +18,16 @@ class Page(ABC):
 
     def render(self) -> None:
         self.get_data()
+        self.render_filters()
+        self.apply_filters()
         self.get_components()
         self.render_layout()
+
+    def render_filters(self) -> None:
+        pass
+
+    def apply_filters(self) -> None:
+        pass
 
     @abstractmethod
     def get_data(self) -> None:

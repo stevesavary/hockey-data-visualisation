@@ -45,10 +45,7 @@ Class that contains the main layout of the app
 """
 class Layout:
     def render_header(self, title: str) -> None:
-        st.markdown(
-            f'<h3>{title}</h3>', 
-            unsafe_allow_html=True
-        )
+        st.subheader(title)
         st.write('')
 
 
@@ -61,5 +58,6 @@ class Layout:
 
         return st.sidebar.radio(
                 'Navigation',
-                ['Shots Analysis', 'Team Stats', 'Special Teams', 'Player Stats']
+                ['Shots Analysis', 'Team Stats', 'Special Teams', 'Player Stats'],
+                key='navigation'
             )

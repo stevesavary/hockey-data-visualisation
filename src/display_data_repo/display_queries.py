@@ -1,5 +1,5 @@
+from __future__ import annotations
 from typing import TYPE_CHECKING
-import streamlit as st
 
 from config import Tables
 
@@ -16,17 +16,17 @@ class DisplayDataRepo:
         self._df_store = df_store
 
 
-    def get_shot_data(_self) -> pd.DataFrame:
+    def get_shot_data(self) -> pd.DataFrame:
         query = f"""
             SELECT
                 team_id, distance, posX, posY, sit, xg, type
             FROM {Tables.PROCESSED_SHOT}
             WHERE is_en = 0 
         """
-        return _self._df_store.load_data(query)
+        return self._df_store.load_data(query)
 
 
-    def get_shot_breakdown(_self) -> pd.DataFrame:
+    def get_shot_breakdown(self) -> pd.DataFrame:
         query = f"""
             SELECT
                 team_id,
@@ -43,10 +43,10 @@ class DisplayDataRepo:
                 100.0 * xg / NULLIF(shots, 0) AS xg_per_100_shot
             FROM {Tables.SHOTS_BREAKDOWN}
         """
-        return _self._df_store.load_data(query)
+        return self._df_store.load_data(query)
 
 
-    def get_team_data(_self) -> pd.DataFrame:
+    def get_team_data(self) -> pd.DataFrame:
         query = f"""
             SELECT 
                 team_id, name, short_name, gp, sf, 
@@ -58,10 +58,10 @@ class DisplayDataRepo:
             FROM {Tables.TEAM_STATS}
             ORDER BY name
         """
-        return _self._df_store.load_data(query)
+        return self._df_store.load_data(query)
 
 
-    def get_xg_standing(_self) -> pd.DataFrame:
+    def get_xg_standing(self) -> pd.DataFrame:
         query = f"""
             SELECT
                 name,
@@ -70,10 +70,10 @@ class DisplayDataRepo:
             FROM {Tables.XG_STANDINGS}
             ORDER BY w DESC, gp, diff DESC
         """
-        return _self._df_store.load_data(query)
+        return self._df_store.load_data(query)
 
 
-    def get_player_xg_total(_self) -> pd.DataFrame:
+    def get_player_xg_total(self) -> pd.DataFrame:
         query = f"""
             SELECT 
                 first_name || " " || last_name AS name, position, team_id,
@@ -83,10 +83,10 @@ class DisplayDataRepo:
                 shg, shxg, shg-shxg AS shdiff
             FROM {Tables.PLAYER_STATS}
         """
-        return _self._df_store.load_data(query)
+        return self._df_store.load_data(query)
 
 
-    def get_power_play_data(_self) -> pd.DataFrame:
+    def get_power_play_data(self) -> pd.DataFrame:
         query = f"""
             SELECT
                 name, short_name,
@@ -98,4 +98,4 @@ class DisplayDataRepo:
                 3600 * pp_xg_against / NULLIF(pp_time_against, 0) AS xg_against_per_60_min
             FROM {Tables.POWERPLAY_XG}
         """
-        return _self._df_store.load_data(query)
+        return self._df_store.load_data(query)

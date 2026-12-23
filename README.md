@@ -1,21 +1,27 @@
 # Hockey Data Visualisation
 
-This project provides data visualisation tools for the National League, the highest level of hockey in Switzerland. It relies on data obtained from the API at [www.nationalleague.ch](https://www.nationalleague.ch) and the expected goals model trained at [github.com/stevesavary/hockey-xg-model](https://github.com/stevesavary/hockey-xg-model).
+This project provides data visualisation tools for the National League, the highest level of hockey in Switzerland. It relies on data obtained from the API at [www.nationalleague.ch](https://www.nationalleague.ch) and an expected goals model developed specifically from national league data. The model's methodology, training data, feature engineering and evaluation are documented separately at [github.com/stevesavary/hockey-xg-model](https://github.com/stevesavary/hockey-xg-model).
 
-This project was developped using Python 3.14.8, streamlit 1.58.0 and matplotlib 3.10.8
+This project was developed using Python 3.14.8, streamlit 1.58.0 and matplotlib 3.10.8
 
 ## Installation
 
 #### Clone the repository
 ```bash
-git clone git@github.com:stevesavary/nl-data.git
+git clone git@github.com:stevesavary/hockey-data-visualisation.git
 ```
 
 #### Create a virtual environment
-```bash
-cd hockey-data-visualisation
+**Windows (PowerShell)**
+```powershell
 python -m venv venv
-venv\Scripts\activate (Windows) or source venv/bin/activate (Linux)
+venv\Scripts\Activate.ps1
+```
+
+**Linux / macOS**
+```bash
+python3 -m venv venv
+source venv/bin/activate
 ```
 
 #### Install dependencies
@@ -57,6 +63,8 @@ Processes and displays the data
 
 ## Data Ingestion
 
+The project uses one SQLite database for each season that can be displayed. The databases are stored in the db folder.
+
 ### API
 
 The API at [www.nationalleague.ch](https://www.nationalleague.ch) provides a list of teams, players and shot data for every single game played. Unfortunately, there is no endpoint to access an entire season worth of data, they have to be downloaded game by game from:
@@ -78,9 +86,9 @@ Where `SSSS` is the year in which the season ends (i.e. 2027 represents the 2026
 
 ### Raw Data
 
-#### Game Endpont
+#### Game Endpoint
 
-The game API endpoint provides a JSON structures of the following format:
+The game API endpoint provides a JSON structure of the following format:
 
 ```json
 {
@@ -130,7 +138,7 @@ Where `shotsHome` and `shotsAway` list the shots taken by the home and visiting 
 
 Note that the value in the `sit` field must be converted to reflect the situation from the point of view of the team taking the shot.
 
-There is no field for empty net situations. However, the `actions` field from the main JSON structure provides a list of goal scored, penalties and goalkeeper changes that can be used to retrieve this information. Its contains, among others, the following fields:
+There is no field for empty net situations. However, the `actions` field from the main JSON structure provides a list of goal scored, penalties and goalkeeper changes that can be used to retrieve this information. It contains, among others, the following fields:
 
 | Key | Value Description |
 |---|---|
@@ -218,10 +226,10 @@ This heat map uses a green-yellow-red colour scheme and is based on the amount o
 It uses the same colour scheme as the shots heat map, but is based on expected goals per shot. Red areas indicate that a shot taken from there is much more likely to result in a goal than a shot taken from an uncoloured area.
 
 #### Expected Goals Distribution Bar Chart
-In this chart, shots are grouped in 0.025 xG wide bins according to their expected goals value. The height of the bar shows how many shots had an xG value that fit in the corresponding bin. The orange and blue areas show shots that resulted in goals and non goals respectively.
+In this chart, shots are grouped in 0.025 xG wide bins according to their expected goals value. The height of the bar shows how many shots had an xG value that fit in the corresponding bin. The orange and blue areas show shots that resulted in goals and non-goals respectively.
 
 #### Distance vs Expected Goals Scatter Plot
-Every shot is plotted according to its distance to the centre of the net in metres (X-axis) and its expected goal value (Y-axis). Shots the resulted in goals are represented by red dots, while shots that failed to score are shown in blue.
+Every shot is plotted according to its distance to the centre of the net in metres (X-axis) and its expected goal value (Y-axis). Shots that resulted in goals are represented by red dots, while shots that failed to score are shown in blue.
 
 #### Shots Breakdown Table
 This table shows how many shots resulted in missed, saves, posts and goals, as well as expected goals data broken down by areas where the shot was taken from. The areas are defined as:
@@ -242,7 +250,7 @@ The coordinates are in metres, and the origin is the centre of the net. The side
 
 #### Expected Goals per 100 Shots Bar Chart
 
-This chart offers a visualistion of the `xG / 100 Shots` column from the shots breakdown table.
+This chart offers a visualisation of the `xG / 100 Shots` column from the shots breakdown table.
 
 ### Team Stats Page
 
@@ -264,17 +272,17 @@ This plot provides a visualisation of each team's actual goal difference (blue d
 A table of that recapitulates every team's actual and expected goals scored, allowed, and goal difference. Teams can be ranked by clicking on the column headers.
 
 #### Expected Standings
-The league standings according to expected goals. Teams that have more expected goals than their opponent during a given game are awarded a win. Note that ties are not counted. The reason for this decision is that the only situation where it could potentially happen is when shot statistics are not recorded during a game.
+The league standings according to expected goals. Teams that have more expected goals than their opponent during a given game are awarded a win. This approach is intended to provide a simplified indication of team performance rather than a prediction of actual league standings. Note that ties are not counted. The reason for this decision is that the only situation where it could potentially happen is when shot statistics are not recorded during a game. Teams are ranked by wins, then by goal difference.
 
 ### Special Teams Page
 
-The special team page analysis the teams' power play and penalty killing performances in term of expected goals through two plots and two tables:
+The special teams page analysis the teams' power play and penalty killing performances in terms of expected goals through two plots and two tables:
 
 #### Power Play Time per xG For vs Shorthanded Time per xG Against Scatter Plot
 Each team is plotted according to the power play time it takes them to create one xG (X-axis) and the shorthanded time it takes their opponents to create on xG (Y-axis). Two dotted lines show the league averages.
 
 #### PP Expected Goals For per 60 Minutes vs PP Expected Goals Against per 60 Minutes Connected Dot Plot
-This plot offers a visualisation of each team's power play and penalty kill performance by plotting there power play xG per 60 minutes (blue dots) against versus their opponents power play xG per 60 minutes (orange dots). The connector is green if the team creates more xG in 60 minutes of power play than they concede xG per 60 minutes of penalty kill, and red otherwise.
+This plot offers a visualisation of each team's power play and penalty kill performance by plotting their power play xG per 60 minutes (blue dots) against versus their opponents power play xG per 60 minutes (orange dots). The connector is green if the team creates more xG in 60 minutes of power play than they concede xG per 60 minutes of penalty kill, and red otherwise.
 
 #### Power Play Expected Goals For Table
 This table shows how much power play time each team needs to create one xG.
@@ -283,7 +291,7 @@ This table shows how much power play time each team needs to create one xG.
 This table shows how much penalty kill time each takes to concede one xG.
 
 ### Player Stats Page
-The player stats page shows individal players' expected goals statistics. Data can be filtered by team or by strength (Even Strength, Power Play or Shorthanded). The page includes the following visualisation tools:
+The player stats page shows individual players' expected goals statistics. Data can be filtered by team or by strength (Even Strength, Power Play or Shorthanded). The page includes the following visualisation tools:
 
 #### Actual Goals vs Expected Goals for Every Player Scatter Plot
 A scatter plot of every single player's expected goal total (X-axis) versus its actual goal total (Y-axis). Labels appear next to dot that are top 8 in either actual goals or expected goals, the 15 players that are the furthest away from the x=y line, and the top 10 players in actual goals times expected goals (scaled to account for range difference) to show more labels in the top right corner. The x=y line is also displayed.
@@ -299,6 +307,6 @@ Every player's proportion of his expected goals total obtained at even strength,
 
 ## Future Work
 
-An interesting feature that could receive its own page is goaltending statistics. The API does not directly provide information on the goaltender who faced a specific shot, but it is retrievable from the team lineups and the goalkeeper changes. Possible visualisation tools include a scatter plot or a horizontan bar chart of goals allowed verus expected goals against, with split by area where the shots came from, and a chart of performance by shot difficulty.
+An interesting feature that could receive its own page is goaltending statistics. The API does not directly provide information on the goaltender who faced a specific shot, but it is retrievable from the team lineups and the goalkeeper changes. Possible visualisation tools include a scatter plot or a horizontal bar chart of goals allowed versus expected goals against, with split by area where the shots came from, and a chart of performance by shot difficulty.
 
 An individual player page could also be an interesting addition, as at the moment player statistics are only available through the player stats page and don't allow for easy analysis of a single player's performance.

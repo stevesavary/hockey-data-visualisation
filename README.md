@@ -265,3 +265,19 @@ A table of that recapitulates every team's actual and expected goals scored, all
 
 #### Expected Standings
 The league standings according to expected goals. Teams that have more expected goals than their opponent during a given game are awarded a win. Note that ties are not counted. The reason for this decision is that the only situation where it could potentially happen is when shot statistics are not recorded during a game.
+
+### Special Teams Page
+
+The special team page analysis the teams' power play and penalty killing performances in term of expected goals through two plots and two tables:
+
+#### Power Play Time per xG For vs Shorthanded Time per xG Against Scatter Plot
+Each team is plotted according to the power play time it takes them to create one xG (X-axis) and the shorthanded time it takes their opponents to create on xG (Y-axis). Two dotted lines show the league averages.
+
+#### PP Expected Goals For per 60 Minutes vs PP Expected Goals Against per 60 Minutes Connected Dot Plot
+This plot offers a visualisation of each team's power play and penalty kill performance by plotting there power play xG per 60 minutes (blue dots) against versus their opponents power play xG per 60 minutes (orange dots). The connector is green if the team creates more xG in 60 minutes of power play than they concede xG per 60 minutes of penalty kill, and red otherwise.
+
+#### Power Play Expected Goals For Table
+This table shows how much power play time each team needs to create one xG.
+
+#### Power Play Expected Goals Against Against Table
+This table shows how much penalty kill time each takes to concede one xG.

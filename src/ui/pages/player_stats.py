@@ -89,12 +89,12 @@ class PlayerStats(Page):
         with left_col:
             # Actual Goals vs Expected Goals Scatter Plot
             st.markdown('<h5 style="text-align: center;">Actual Goals vs Expected Goals for Every Player</h5>', unsafe_allow_html=True)
-            st.pyplot(self._g_vs_xg_scatterplot)
+            self.display_plot(self._g_vs_xg_scatterplot)
 
         with right_col:
             # Shots vs xG Scatter Plot
             st.markdown('<h5 style="text-align: center;">Shots per Game vs Expected Goals per 100 Shot</h5>', unsafe_allow_html=True)
-            st.pyplot(self._s_vs_xg_scatterplot)
+            self.display_plot(self._s_vs_xg_scatterplot)
 
         left_col, right_col = st.columns([1, 1], gap='large')
 

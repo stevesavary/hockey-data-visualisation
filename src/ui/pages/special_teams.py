@@ -61,11 +61,11 @@ class SpecialTeams(Page):
 
         with left_col:
             st.markdown('<h5 style="text-align: center;">Power Play Time per xG For vs Shorthanded Time per xG Against</h5>', unsafe_allow_html=True)
-            st.pyplot(self._special_team_scatter_plot, width='stretch')
+            self.display_plot(self._special_team_scatter_plot)
 
         with right_col:
             st.markdown('<h5 style="text-align: center;">PP Expected Goals For per 60 Minutes vs PP Expected Goals Against per 60 Minutes</h5>', unsafe_allow_html=True)
-            st.pyplot(self._goal_diff_plot)
+            self.display_plot(self._goal_diff_plot)
 
 
         left_col, left_pad, right_col, right_pad = st.columns([3, 1, 3, 1], gap='large')

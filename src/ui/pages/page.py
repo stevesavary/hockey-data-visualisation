@@ -1,5 +1,8 @@
 from typing import TYPE_CHECKING
 from abc import ABC, abstractmethod
+from matplotlib import pyplot as plt
+from matplotlib.figure import Figure
+import streamlit as st
 
 if TYPE_CHECKING:
     from display_data_repo import DisplayDataRepo
@@ -40,3 +43,7 @@ class Page(ABC):
     @abstractmethod
     def render_layout(self) -> None:
         ...
+
+    def display_plot(self, fig: Figure) -> None:
+        st.pyplot(fig)
+        plt.close(fig)

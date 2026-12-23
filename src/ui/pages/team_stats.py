@@ -58,24 +58,24 @@ class TeamStats(Page):
         with left_col:
             # Scatter plot xG for vs xG against
             st.markdown('<h5 style="text-align: center;">Expected Goals For vs Expected Goals Against</h5>', unsafe_allow_html=True)
-            st.pyplot(self._xg_scatter_plot, width='stretch')
+            self.display_plot(self._xg_scatter_plot)
 
         with right_col:
             # Scatter plot shots per game vs xG per shot
             st.markdown('<h5 style="text-align: center;">Shots per Game vs Expected Goals per 100 Shot</h5>', unsafe_allow_html=True)
-            st.pyplot(self._shot_xg_scatter_plot, width='stretch')
+            self.display_plot(self._shot_xg_scatter_plot)
 
         left_col, right_col = st.columns([1, 1], gap='large')
 
         with left_col:
             # Expected goal difference bar chart
             st.markdown('<h5 style="text-align: center;">Expected Goal Difference per Team</h5>', unsafe_allow_html=True)
-            st.pyplot(self._xg_per_team_chart)
+            self.display_plot(self._xg_per_team_chart)
 
         with right_col:
             # Exected goal difference vs Actual Goal difference slope plot
             st.markdown('<h5 style="text-align: center;">Actual Goal Difference vs Expected Goal Difference</h5>', unsafe_allow_html=True)
-            st.pyplot(self._goal_diff_plot)
+            self.display_plot(self._goal_diff_plot)
 
         left_col, right_col = st.columns([1, 1], gap='large')
 

@@ -113,12 +113,12 @@ class ShotsAnalysis(Page):
         with left_col:
             # Shots heat map
             st.markdown('<h5 style="text-align: center;">Shots Heat Map (Non Empty Net Shots Only)</h5>', unsafe_allow_html=True)
-            st.pyplot(self._shots_heat_map)
+            self.display_plot(self._shots_heat_map)
 
         with right_col:
             # xG heat map
             st.markdown('<h5 style="text-align: center;">Expected Goals per Shot Heat Map (Non Empty Net Shots Only)</h5>', unsafe_allow_html=True)
-            st.pyplot(self._xg_heat_map)
+            self.display_plot(self._xg_heat_map)
 
         st.write('')
 
@@ -127,12 +127,12 @@ class ShotsAnalysis(Page):
         with left_col:
             # xG distribution histogram
             st.markdown('<h5 style="text-align: center;">Expected Goals Distribution</h5>', unsafe_allow_html=True)
-            st.pyplot(self._xg_historgram)
+            self.display_plot(self._xg_historgram)
 
         with right_col:
             # Shot distance vs xG scatter plot
             st.markdown('<h5 style="text-align: center;">Distance vs Expected Goals</h5>', unsafe_allow_html=True)
-            st.pyplot(self._distance_scatterplot)
+            self.display_plot(self._distance_scatterplot)
 
         left_col, right_col = st.columns([4, 4])
 
@@ -155,4 +155,4 @@ class ShotsAnalysis(Page):
 
         with right_col:
             st.markdown('<h5 style="text-align: center;">Expected Goals per 100 Shots</h5>', unsafe_allow_html=True)
-            st.pyplot(self._xg_bar_chart)
+            self.display_plot(self._xg_bar_chart)

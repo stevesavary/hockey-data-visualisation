@@ -1,6 +1,6 @@
 # Hockey Data Visualisation
 
-This project provides data visualisation tools for the National League, the highest level of hockey in Switzerland. It relies on data obtained from the API at [www.nationalleague.ch](https://www.nationalleague.ch) and the expected goals model trained in [github.com/stevesavary/hockey-xg-model](https://github.com/stevesavary/hockey-xg-model).
+This project provides data visualisation tools for the National League, the highest level of hockey in Switzerland. It relies on data obtained from the API at [www.nationalleague.ch](https://www.nationalleague.ch) and the expected goals model trained at [github.com/stevesavary/hockey-xg-model](https://github.com/stevesavary/hockey-xg-model).
 
 This project was developped using Python 3.14.8, streamlit 1.58.0 and matplotlib 3.10.8
 
@@ -193,3 +193,53 @@ The fields of interest are:
 | `position` | The player's position. Possible values are "goalkeeper", "defender" and "forwarder" |
 
 For the `position` field, only the capitalised first letter is stored in the database.
+
+## Data Processing
+
+Data processing consists of two steps: adding expected goals (plus a few other fields used by the expected goals model) to the raw shot data, then running SQL queries on the existing tables to obtain new ones with the advanced statistics we want to display. Every table in the database is prefixed with `raw_` or `processed_` to indicate whether its content comes straight from the API or has gone through the processing queries.
+
+## Visualisation
+
+The sidebar includes a dropdown list of available seasons and a navigation menu that gives access to four pages:
+
+- Shots Analysis
+- Team Stats
+- Special Teams
+- Player Stats
+
+### Shots Analysis Page
+
+The shots analysis page provides information about the quantity and quality of shots. Data can be filtered by team or by strength (Even Strength, Power Play or Shorthanded). The page includes the following visualisation tools:
+
+#### Shots Heat Map
+This heat map uses a green-yellow-red colour scheme and is based on the amount of shots, i.e. red areas show where more shots are taken from.
+
+#### Expected Goals per Shot Heat Map
+It uses the same colour scheme as the shots heat map, but is based on expected goals per shot. Red areas indicate that a shot taken from there is much more likely to result in a goal than a shot taken from an uncoloured area.
+
+#### Expected Goals Distribution Bar Chart
+In this chart, shots are grouped in 0.025 xG wide bins according to their expected goals value. The height of the bar shows how many shots had an xG value that fit in the corresponding bin. The orange and blue areas show shots that resulted in goals and non goals respectively.
+
+#### Distance vs Expected Goals Scatter Plot
+Every shot is plotted according to its distance to the centre of the net in metres (X-axis) and its expected goal value (Y-axis). Shots the resulted in goals are represented by red dots, while shots that failed to score are shown in blue.
+
+#### Shots Breakdown Table
+This table shows how many shots resulted in missed, saves, posts and goals, as well as expected goals data broken down by areas where the shot was taken from. The areas are defined as:
+
+| Name | X Range | Y Range |
+|---|---|---|
+| `Blue Line` | -15 to 15 | 16 to 18.5 |
+| `Top of Circles` | -11 to 11 | 10.5 to 16 |
+| `Left Wing` | 11 to 15 | 10.5 to 16 |
+| `Right Wing` | -15 to -11 | 10.5 to 16 |
+| `Left Circle` | 3 to 11 | 0 to 10.5 |
+| `Right Circle` | -11 to -3 | 0 to 10.5 |
+| `High Slot` | -3 to 3 | 6 to 10.5 |
+| `Low Slot` | -3 to 3 | 0 to 6 |
+| `Behind the Net` | -15 to 15 | -4 to 0 |
+
+The coordinates are in metres, and the origin is the centre of the net. The side boards are at `x=-15` and `x=15`, the backboard at `y=-4`, the blue line at `y=18.5` and the top of the faceoff circles at y=`10.5`. The faceoff dots are at coordinates `(-7, 6)` and `(7,6)`.
+
+#### Expected Goals per 100 Shots Bar Chart
+
+This chart offers a visualistion of the `xG / 100 Shots` column from the shots breakdown table.

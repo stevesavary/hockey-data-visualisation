@@ -281,3 +281,24 @@ This table shows how much power play time each team needs to create one xG.
 
 #### Power Play Expected Goals Against Against Table
 This table shows how much penalty kill time each takes to concede one xG.
+
+### Player Stats Page
+The player stats page shows individal players' expected goals statistics. Data can be filtered by team or by strength (Even Strength, Power Play or Shorthanded). The page includes the following visualisation tools:
+
+#### Actual Goals vs Expected Goals for Every Player Scatter Plot
+A scatter plot of every single player's expected goal total (X-axis) versus its actual goal total (Y-axis). Labels appear next to dot that are top 8 in either actual goals or expected goals, the 15 players that are the furthest away from the x=y line, and the top 10 players in actual goals times expected goals (scaled to account for range difference) to show more labels in the top right corner. The x=y line is also displayed.
+
+#### Shots per Game vs Expected Goals per 100 Shot Scatter Plot
+This plot shows every single player's shots per game (X-axis) vs his xG per 100 shots total (Y-axis), a good way to distinguish between volume shooters and efficient shooters. Labels are given with the same logic as the actual goals vs expected goals scatter plot, to the top 8 in either shots per game or expected goals per 100 shots, the 15 players that are the furthest away from the x=y line, and the top 10 players in shots per game times expected goals per 100 shots scaled.
+
+#### Actual Goals vs Expected Goals Table
+Every player ranked by his actual goals over his expected goals. The table is sortable by clicking on the column headers, and provides a dropdown filter to show only forwards, defensemen or goaltenders.
+
+#### Expected Goals by Strength Breakdown Table
+Every player's proportion of his expected goals total obtained at even strength, on the power play and shorthanded. The table is sortable by clicking on the column headers, and provides a dropdown filter to show only forwards, defensemen or goaltenders.
+
+## Future Work
+
+An interesting feature that could receive its own page is goaltending statistics. The API does not directly provide information on the goaltender who faced a specific shot, but it is retrievable from the team lineups and the goalkeeper changes. Possible visualisation tools include a scatter plot or a horizontan bar chart of goals allowed verus expected goals against, with split by area where the shots came from, and a chart of performance by shot difficulty.
+
+An individual player page could also be an interesting addition, as at the moment player statistics are only available through the player stats page and don't allow for easy analysis of a single player's performance.

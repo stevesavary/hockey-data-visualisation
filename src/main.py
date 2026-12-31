@@ -8,7 +8,8 @@ from display_data_repo import DisplayDataRepo
 from ui import UI
 from config import get_db_path, DEFAULT_SEASON
 
-SEASON = 2027
+SEASON = st.session_state['season'] if 'season' in st.session_state else DEFAULT_SEASON
+        
 
 st.markdown(
     f"""
